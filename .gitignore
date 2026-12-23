@@ -1,0 +1,14 @@
+# local backups made while designing
+*.before-*.*
+*.bak.js
+# source sheets the lace trims were cut from
+assets/lace.png
+assets/lace-trim.png
+# OS / editor clutter
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+
+# resume contains a phone number: keep it off GitHub (add a phone-free copy with the same name to enable the buttons)
+assets/Dhatri_Neerja_Resume.pdf
