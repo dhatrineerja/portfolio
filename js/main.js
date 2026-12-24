@@ -343,3 +343,32 @@
     (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(() => say('Email copied'), () => say(v));
   });
 })();
+
+/* ---------- settle on the first line: a scroll that stops with a section half on screen is finished for you ---------- */
+(() => {
+  const sections = [...document.querySelectorAll('#story > .page, #story > .finale')];
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  let last = scrollY, dir = 0, timer = 0, held = false, jumping = 0;
+  const settle = () => {
+    if (held || !dir || Date.now() < jumping) return;
+    const vh = innerHeight, max = document.documentElement.scrollHeight - vh;
+    for (const s of sections) {
+      const r = s.getBoundingClientRect(), top = r.top;
+      const arriving = dir > 0 && top > 1 && top < vh * .65;            // coming down, the section has only partly arrived
+      const overshot = dir > 0 && top < -1 && top > -vh * .15 && r.height <= vh * 1.05; // a one-screen section, scrolled just past
+      const returning = dir < 0 && top < -1 && top > -vh * .65;          // coming back up into it
+      if (!arriving && !overshot && !returning) continue;
+      const to = Math.min(max, Math.round(scrollY + top));
+      dir = 0;
+      if (Math.abs(to - scrollY) > 1) scrollTo({ top: to, behavior: calm.matches ? 'auto' : 'smooth' });
+      return;
+    }
+  };
+  const wait = () => { clearTimeout(timer); timer = setTimeout(settle, 180); };
+  addEventListener('scroll', () => { const y = scrollY; if (y !== last) dir = y > last ? 1 : -1; last = y; wait(); }, { passive: true });
+  // a jump from a link already knows where it is going: stay out of its way, even if a slow frame pauses it
+  addEventListener('click', e => { if (e.target.closest('a[href^="#"]')) { jumping = Date.now() + 2500; dir = 0; } }, true);
+  // never fight a finger or a dragged scrollbar
+  for (const e of ['touchstart', 'mousedown']) addEventListener(e, () => { held = true; clearTimeout(timer); }, { passive: true });
+  for (const e of ['touchend', 'touchcancel', 'mouseup']) addEventListener(e, () => { held = false; wait(); }, { passive: true });
+})();
