@@ -840,6 +840,8 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
     if (document.hidden || window.__gardenPause) return;
     // while the lotus viewer loads, draw the garden less often (under the water it is cheap)
     if (wrap && !wrap.classList.contains('ready') && now < 40000 && now - lastDraw < (isUnder ? 30 : 90)) return;
+    // a page covers the scene: draw it now and then, the backdrop hides it anyway
+    if ((STORY.dim || 0) > .97 && now - lastDraw < 90) return;
     lastDraw = now;
     acc += dt; frames++;
     if (acc > 2.5) {

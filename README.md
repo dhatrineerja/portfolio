@@ -9,7 +9,7 @@ It is a static site (plain HTML, CSS and JavaScript) told as one scroll story: *
 3. **Waterfall** (Toolkit, Recognition): the river runs through a garden to the edge of a cliff. The lotus and a few paper lanterns go over with the water, fall into a misty canyon pool, and float on towards a torii gate.
 4. **Temple** (Foundations, Epilogue): beyond the gate is a temple pond with stone lanterns, bamboo and a pagoda. Night turns to dawn, lotuses open around yours in a wave of gold glitter, and birds cross the rising sun.
 
-A row of dots on the right edge shows the current stage, and you can click a stage to jump to it. The lotus opens a little more as you scroll. Tap it to make it bounce, scatter pollen and bloom.
+Between sections the 3D story has the whole screen; at each section its text takes over the screen on a dark backdrop. A fixed bar at the top holds the section links, GitHub, LinkedIn, email and the résumé download, and a segmented line along its lower edge shows the current stage (click one to jump to it). The lotus opens a little more as you scroll. Tap it to make it bounce, scatter pollen and bloom.
 
 ## Run it locally
 
@@ -40,9 +40,9 @@ assets/Dhatri_Neerja_Resume.pdf   resume for the download button (not in the rep
 
 ## How the story works
 
-- `js/main.js` turns the scroll position into a story clock, `window.STORY.t`, running from 0 to 5 and pinned to the chapters. It also sets which side of the screen the text leaves free.
+- `js/main.js` turns the scroll position into a story clock, `window.STORY.t`, running from 0 to 5. Every element with a `data-t` attribute (the full-screen travel stretches and the section pages) pins a value of the clock to the moment it reaches the top of the screen.
 - `src/garden.js` reads the clock every frame. It picks the underwater scene, the river or the waterfall and temple, moves the camera, keeps the subject (seed, stem or lotus) on the free side, and sets how far the lotus has opened.
-- Each chapter has its own link, for example `index.html#research`. The menu and the numbered rail on the right jump between chapters.
+- Each chapter has its own link, for example `index.html#research`. The links in the top bar (or its menu on small screens) jump between them.
 - Visitors who prefer reduced motion get a calmer version, without the drifting and the word animations.
 
 ## Rebuild the garden

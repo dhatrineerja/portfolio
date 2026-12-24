@@ -260,8 +260,8 @@ export function makeFalls({ time, SMALL, RM, pxU, glowTex }) {
         vec3 refl = texture2DProj(tDiffuse, uv).rgb;
         vec3 V = normalize(cameraPosition - vW);
         vec3 N = normalize(vec3(a * .07 * k + ring * .2, 1., b * .07 * k));
-        float fres = .4 + .55 * pow(1. - max(dot(V, N), 0.), 3.);
-        vec3 deep = mix(vec3(.012,.018,.05), vec3(.16,.13,.2), dawn);
+        float fres = .12 + .85 * pow(1. - max(dot(V, N), 0.), 3.);
+        vec3 deep = mix(vec3(.01,.014,.04), vec3(.12,.1,.16), dawn);
         vec3 c = mix(deep, refl, fres);
         vec3 Rf = reflect(-V, N);
         // glitter: tiny glints dancing on the water, brightest in the path of the moon or the sun
@@ -353,7 +353,7 @@ export function makeFalls({ time, SMALL, RM, pxU, glowTex }) {
     m.layers.set(1);
     scene.add(m);
     // they open in a wave that spreads out from our lotus, as the sun comes up
-    for (const l of lotusList) l.b = 4.36 + Math.min(.42, Math.hypot(l.x - REST.x, l.z - REST.z) / 36) + R(0, .05);
+    for (const l of lotusList) l.b = 4.5 + Math.min(.32, Math.hypot(l.x - REST.x, l.z - REST.z) / 46) + R(0, .04);
   }
   let field = [], lastBloom = -1;
 
@@ -363,7 +363,7 @@ export function makeFalls({ time, SMALL, RM, pxU, glowTex }) {
     const g = new THREE.BufferGeometry(), base = new Float32Array(N * 3), s = new Float32Array(N * 4);
     let j = 0;
     for (const l of lotusList) for (let k = 0; k < per; k++, j++) { base.set([l.x, .35, l.z], j * 3); s.set([rnd(), rnd(), rnd(), l.b + .04], j * 4); }
-    for (let k = 0; k < ring; k++, j++) { base.set([REST.x, .4, REST.z], j * 3); s.set([rnd(), rnd(), rnd(), -4.5 - rnd() * .1], j * 4); }
+    for (let k = 0; k < ring; k++, j++) { base.set([REST.x, .4, REST.z], j * 3); s.set([rnd(), rnd(), rnd(), -4.72 - rnd() * .1], j * 4); }
     g.setAttribute('position', new THREE.BufferAttribute(base, 3));
     g.setAttribute('sd', new THREE.BufferAttribute(s, 4));
     const pts = new THREE.Points(g, new THREE.ShaderMaterial({
@@ -599,7 +599,7 @@ export function makeFalls({ time, SMALL, RM, pxU, glowTex }) {
       if (m.base) {
         m.s.position.set(m.x + Math.sin(T * .2 + m.ph * 6) * 1.2, .5 + a * 9, m.z + a * 3);
         m.s.scale.setScalar(m.sc * (.6 + a * .9));
-        m.s.material.opacity = .55 * Math.sin(a * Math.PI) * (1 - dk * .3);
+        m.s.material.opacity = .32 * Math.sin(a * Math.PI) * (1 - dk * .3) * sm(m.sc * .5, m.sc * 1.6, m.s.position.distanceTo(camera.position));
       } else {
         m.s.position.set(m.x + Math.sin(T * .05 + m.ph * 6) * 4, 1.2, m.z);
         m.s.scale.set(m.sc, m.sc * .35, 1);
@@ -622,7 +622,7 @@ export function makeFalls({ time, SMALL, RM, pxU, glowTex }) {
     }
 
     // birds cross the sunrise
-    const bk = sm(4.55, 4.75, t);
+    const bk = sm(4.62, 4.8, t);
     birdMesh.material.uniforms.op.value = bk * .9;
     birdMesh.visible = bk > 0;
     if (bk > 0) {

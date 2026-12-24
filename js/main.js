@@ -158,7 +158,7 @@
   const chapters = $$('.ch');
   const ROMAN = ['·', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
   $('#rail').innerHTML = chapters.map((c, i) => `<a href="#${c.id}" data-i="${i}"><span>${c.dataset.name}</span>${ROMAN[i]}<i></i></a>`).join('');
-  const railLinks = $$('#rail a'), menuLinks = $$('.menu a');
+  const railLinks = $$('#rail a'), menuLinks = $$('.menu a, #sheet nav a');
 
   /* ---------------- text: split headings into words ---------------- */
   function split(el) {
@@ -214,52 +214,60 @@
 
   /* ---------------- the story: scroll → camera, lotus side, beats ---------------- */
   const research = $('#research');
-  let ticking = false, curStage = -1;
-  // where each chapter starts on the story clock
-  const CLOCK = { top: 0, prologue: .55, research: 1, work: 2.02, path: 2.5, toolkit: 3, recognition: 3.5, foundations: 4, contact: 4.5 };
+  let ticking = false;
+  // the story clock, 0 -> 5: every [data-t] element (the full-screen travels and the pages) pins a value
+  // to the moment its top reaches the top of the screen; between two of them it runs evenly.
+  // 0-2 the seed grows up through the water, 2-3 the river, 3-4 over the waterfall, 4-5 the temple at dawn
+  const anchors = $$('#story [data-t]');
+  const pages = $$('.page'), pagebg = $('#pagebg');
   const LIFE = [
-    { to: 2, name: 'Seed', cap: 'A seed grows up through the dark', href: '#top' },
-    { to: 3, name: 'River', cap: 'Out on the river', href: '#work' },
-    { to: 4, name: 'Waterfall', cap: 'Over the edge', href: '#toolkit' },
-    { to: 9, name: 'Temple', cap: 'In bloom, at dawn', href: '#foundations' }
+    { from: 0, to: 2, name: 'Seed', href: '#top' },
+    { from: 2, to: 3, name: 'River', href: '#work' },
+    { from: 3, to: 4, name: 'Waterfall', href: '#toolkit' },
+    { from: 4, to: 5, name: 'Temple', href: '#foundations' }
   ];
-  $('#life').innerHTML = '<p class="sg-cap"></p><div class="sg-row">' +
-    LIFE.map(g => '<a href="' + g.href + '"><i></i><span>' + g.name + '</span></a>').join('') + '<b class="sg-bar"></b></div>';
-  const stageLinks = $$('#life a'), stageCap = $('#life .sg-cap'), stageBar = $('#life .sg-bar');
+  $('#life').innerHTML = LIFE.map(g => '<a href="' + g.href + '"><span>' + g.name + '</span><b><i></i></b></a>').join('');
+  const stageLinks = $$('#life a'), stageFill = $$('#life a i');
   function onScroll() {
     ticking = false;
     const vh = innerHeight, max = document.documentElement.scrollHeight - vh;
     const y = scrollY;
     STORY.p = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
-    document.body.classList.toggle('scrolled', y > vh * .6);
+    document.body.classList.toggle('scrolled', y > vh * .3);
     document.body.classList.toggle('at-end', y > max - vh * .35);
     // which chapter holds the middle of the screen
     let cur = 0;
     chapters.forEach((c, i) => { const r = c.getBoundingClientRect(); if (r.top <= vh * .5) cur = i; });
-    const side = chapters[cur].dataset.side;
-    const narrow = innerWidth <= 1100;
-    STORY.want = narrow || side === 'center' ? .5 : side === 'left' ? .73 : .27;
-    // the life of the lotus: one story clock, 0 -> 5, pinned to the chapters
-    // 0-2 the seed grows up through the water, 2-3 the river, 3-4 over the waterfall, 4-5 the temple pond at dawn
+    const id = chapters[cur].id;
+    // between the pages the scene has the whole screen: keep the subject in the middle
+    STORY.want = id === 'contact' && innerWidth > 1100 ? .73 : .5;
     let t = 0;
-    for (let i = chapters.length - 1; i >= 0; i--) {
-      const top = chapters[i].offsetTop - vh * .5;
+    for (let i = anchors.length - 1; i >= 0; i--) {
+      const top = i === 0 ? 0 : Math.min(max, anchors[i].offsetTop);
       if (y >= top || i === 0) {
-        const last = i === chapters.length - 1;
-        const span = last ? Math.max(1, max - top) : Math.max(1, chapters[i + 1].offsetTop - vh * .5 - top);
-        const a = CLOCK[chapters[i].id] ?? 0, b = last ? 5 : (CLOCK[chapters[i + 1].id] ?? a);
-        t = a + (b - a) * Math.min(1, Math.max(0, (y - top) / span));
+        const last = i === anchors.length - 1;
+        const end = last ? max : Math.min(max, anchors[i + 1].offsetTop);
+        const a = +anchors[i].dataset.t, b = last ? 5 : +anchors[i + 1].dataset.t;
+        t = a + (b - a) * Math.min(1, Math.max(0, (y - top) / Math.max(1, end - top)));
         break;
       }
     }
     STORY.t = t;
-    const si = LIFE.findIndex(g => t < g.to), stage = si < 0 ? LIFE.length - 1 : si;
-    if (stage !== curStage) {
-      curStage = stage;
-      stageLinks.forEach((a, i) => { a.classList.toggle('on', i === stage); a.classList.toggle('past', i < stage); });
-      stageCap.textContent = LIFE[stage].cap;
+    // the pages: their text takes the whole screen over a dark backdrop, fading in and out at the edges
+    let cover = 0;
+    for (const pg of pages) {
+      const r = pg.getBoundingClientRect();
+      cover = Math.max(cover, Math.min(1, Math.max(0, Math.min((vh - r.top) / (vh * .55), r.bottom / (vh * .55)))));
     }
-    stageBar.style.setProperty('--f', (t / 5).toFixed(4));
+    STORY.dim = cover;
+    pagebg.style.opacity = cover.toFixed(3);
+    // the stages in the bar
+    LIFE.forEach((g, i) => {
+      const f = Math.min(1, Math.max(0, (t - g.from) / (g.to - g.from)));
+      stageFill[i].style.transform = 'scaleX(' + f.toFixed(4) + ')';
+      stageLinks[i].classList.toggle('on', t >= g.from && (t < g.to || i === LIFE.length - 1));
+      stageLinks[i].classList.toggle('past', t >= g.to && i < LIFE.length - 1);
+    });
     // research beats
     const rr = research.getBoundingClientRect();
     const q = Math.min(.9999, Math.max(0, -rr.top / (rr.height - vh)));
@@ -267,9 +275,19 @@
     ticks.forEach((t, i) => t.style.setProperty('--f', Math.min(1, Math.max(0, q * BEATS.length - i))));
     // rail + menu
     railLinks.forEach((a, i) => a.classList.toggle('on', i === cur));
-    const id = chapters[cur].id;
     menuLinks.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + id));
   }
+  // the menu on narrow screens
+  const burger = $('#burger'), sheet = $('#sheet');
+  const setSheet = (open) => {
+    document.body.classList.toggle('sheet-open', open);
+    burger.setAttribute('aria-expanded', open); burger.setAttribute('aria-label', open ? 'Close the menu' : 'Open the menu');
+    sheet.setAttribute('aria-hidden', !open);
+  };
+  burger.addEventListener('click', () => setSheet(!document.body.classList.contains('sheet-open')));
+  $$('#sheet a').forEach(a => a.addEventListener('click', () => setSheet(false)));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') setSheet(false); });
+
   addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
   addEventListener('resize', onScroll);
   onScroll();
