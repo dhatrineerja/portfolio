@@ -130,14 +130,15 @@ export function makeUnder({ time, SMALL, RM, pxU, glowTex }) {
 
   /* ---------- the seed ---------- */
   const seedMat = new THREE.ShaderMaterial({
-    uniforms: { ...U, wake, gold: { value: C('#F6CF7E') }, shell: { value: C('#3A2E22') } },
+    // small screens show the seed large, where its dark shell reads as brown: give them a little more gold in it
+    uniforms: { ...U, wake, gold: { value: C('#F6CF7E') }, shell: { value: C('#3A2E22') }, lift: { value: matchMedia('(pointer: coarse), (max-width: 760px)').matches ? .23 : .1 } },
     vertexShader: `varying vec3 vN; varying vec3 vP; varying vec3 vW; void main(){ vN = normalize(normalMatrix * normal); vP = position; vec4 w = modelMatrix * vec4(position,1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
-    fragmentShader: `uniform vec3 gold, shell; uniform float time, wake; varying vec3 vN; varying vec3 vP; varying vec3 vW;
+    fragmentShader: `uniform vec3 gold, shell; uniform float time, wake, lift; varying vec3 vN; varying vec3 vP; varying vec3 vW;
       void main(){
         float fr = pow(1. - abs(vN.z), 2.);
         float crack = smoothstep(.12, .0, abs(sin(atan(vP.z, vP.x) * 3. + vP.y * 7.))) * smoothstep(-.3, .25, vP.y);
         float pulse = .75 + .25 * sin(time * 1.6);
-        vec3 c = mix(shell * (.7 + .7 * vN.y) + gold * .1, gold * 1.5, crack * (.4 + .6 * wake) * pulse);
+        vec3 c = mix(shell * (.7 + .7 * vN.y) + gold * lift, gold * 1.5, crack * (.4 + .6 * wake) * pulse);
         c += gold * fr * (.6 + .5 * wake) * pulse;
         gl_FragColor = vec4(c, 1.); ${OUT} }`
   });
