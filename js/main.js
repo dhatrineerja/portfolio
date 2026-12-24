@@ -216,13 +216,12 @@
   const research = $('#research');
   let ticking = false, curStage = -1;
   // where each chapter starts on the story clock
-  const CLOCK = { top: 0, prologue: .55, research: 1, work: 2.02, path: 2.5, toolkit: 3, recognition: 3.4, foundations: 3.75, contact: 4.15 };
+  const CLOCK = { top: 0, prologue: .55, research: 1, work: 2.02, path: 2.5, toolkit: 3, recognition: 3.5, foundations: 4, contact: 4.5 };
   const LIFE = [
-    { to: 1, name: 'Seed', cap: 'Everything starts in the dark', href: '#top' },
-    { to: 2, name: 'Rise', cap: 'Growing up through the water', href: '#research' },
-    { to: 2.6, name: 'Surface', cap: 'Breaking into the light', href: '#work' },
-    { to: 4.1, name: 'Bloom', cap: 'Drifting, opening', href: '#toolkit' },
-    { to: 9, name: 'Stars', cap: 'Seeds become stars', href: '#contact' }
+    { to: 2, name: 'Seed', cap: 'A seed grows up through the dark', href: '#top' },
+    { to: 3, name: 'River', cap: 'Out on the river', href: '#work' },
+    { to: 4, name: 'Waterfall', cap: 'Over the edge', href: '#toolkit' },
+    { to: 9, name: 'Temple', cap: 'In bloom, at dawn', href: '#foundations' }
   ];
   $('#life').innerHTML = '<p class="sg-cap"></p><div class="sg-row">' +
     LIFE.map(g => '<a href="' + g.href + '"><i></i><span>' + g.name + '</span></a>').join('') + '<b class="sg-bar"></b></div>';
@@ -241,7 +240,7 @@
     const narrow = innerWidth <= 1100;
     STORY.want = narrow || side === 'center' ? .5 : side === 'left' ? .73 : .27;
     // the life of the lotus: one story clock, 0 -> 5, pinned to the chapters
-    // 0 seed in the dark, 1 rising through the water, 2 surface, 2-4 drift and bloom, 4-5 seeds become stars
+    // 0-2 the seed grows up through the water, 2-3 the river, 3-4 over the waterfall, 4-5 the temple pond at dawn
     let t = 0;
     for (let i = chapters.length - 1; i >= 0; i--) {
       const top = chapters[i].offsetTop - vh * .5;

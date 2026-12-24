@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { makeUnder } from './underwater.js';
+import { makeFalls } from './falls.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
@@ -70,7 +71,7 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
   const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
   const R = (a, b) => a + (b - a) * rnd();
   const Z0 = 24, Z1 = -330, ZC = (Z0 + Z1) / 2, DEPTH = Z0 - Z1, WIDTH = 300;
-  const SMAX = 230;                  // how far down the river the whole page travels
+  const SMAX = 120;                  // how far down the river the whole page travels
 
   /* ---------- lights: moonlight ---------- */
   scene.add(new THREE.HemisphereLight(0x6B74B8, 0x161A2A, 1.35));
@@ -507,7 +508,7 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
     });
     return { parts, size: size.multiplyScalar(s) };
   }
-  function place(model, list, shadow = true, layer = 0) {
+  function place(model, list, shadow = true, layer = 0, target = scene) {
     const groups = new Map();
     for (const t of list) { const k = Math.floor(t.z / 20); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(t); }
     for (const g of groups.values()) for (const p of model.parts) {
@@ -519,7 +520,7 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
       im.castShadow = shadow && !SMALL; im.receiveShadow = true;
       im.computeBoundingSphere();
       im.layers.set(layer);
-      scene.add(im);
+      target.add(im);
     }
   }
   const tint = (col, amt, glowAmt) => (m) => { if (m.color) m.color.lerp(C(col), amt); if (glowAmt) m.emissive = C(col).multiplyScalar(glowAmt); };
@@ -632,11 +633,35 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
       if (free(p.x, p.z)) lamp(p.x, p.y, p.z, R(.8, 1.2));
     }
     flushLamps();
+    falls.addModels(M, place);
+    loadTemple();
     renderer.shadowMap.needsUpdate = true;
     root.classList.add('garden-ready');
     window.dispatchEvent(new Event('gardenready'));
   }
 
+  function loadTemple() {
+    const go = () => {
+      const src = window.TEMPLE_MODELS; if (!src) return falls.addTemple({}, place);
+      const loader = new GLTFLoader(), G = {}, keys = Object.keys(src); let left = keys.length;
+      const done = () => {
+        const T = {};
+        if (G.torii) T.torii = prep(G.torii.scene, 10.5);
+        if (G.pagoda) T.pagoda = prep(G.pagoda.scene, 17, (m) => { m.emissive = C('#2A1410'); });
+        if (G.toro) T.toro = prep(G.toro.scene, 2.7, tint('#8A8698', .55));
+        if (G.bamboo) T.bamboo = prep(G.bamboo.scene, 8, tint('#4F7A52', .3));
+        falls.addTemple(T, place);
+      };
+      keys.forEach(k => {
+        const s = atob(src[k]), u = new Uint8Array(s.length);
+        for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
+        loader.parse(u.buffer, '', (g) => { G[k] = g; if (!--left) done(); }, () => { if (!--left) done(); });
+      });
+    };
+    const sc = document.createElement('script');
+    sc.src = 'js/temple-models.js'; sc.async = true; sc.onload = go; sc.onerror = () => falls.addTemple({}, place);
+    document.head.appendChild(sc);
+  }
   function loadModels() {
     const go = () => {
       const src = window.GARDEN_MODELS; if (!src) return build({});
@@ -654,86 +679,10 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
     document.head.appendChild(sc);
   }
 
-  /* ---------- the last act: seeds rise from the lotus and become a lotus of stars ---------- */
-  const skyU = { value: 0 }, lotusU = { value: new THREE.Vector3() };
-  const CAM_F = new THREE.Vector3(rx(-SMAX), 8.3, -SMAX);              // where the camera ends up
-  const CC = new THREE.Vector3(rx(-SMAX - 46), 33.5, -SMAX - 46);        // the constellation's centre
-  {
-    const fwd = CC.clone().sub(CAM_F).normalize();
-    const right = new THREE.Vector3().crossVectors(fwd, new THREE.Vector3(0, 1, 0)).normalize();
-    const up = new THREE.Vector3().crossVectors(right, fwd);
-    const S = 1.55, toW = (x, y) => CC.clone().addScaledVector(right, x * S).addScaledVector(up, y * S);
-    // the outline: five petals from one base, and a line of water under them
-    const stars = [], lines = [];
-    const B = [0, -3.4]; stars.push(toW(B[0], B[1]));
-    for (const [deg, L, w] of [[90, 9.4, 2.5], [118, 8.2, 2.2], [62, 8.2, 2.2], [150, 6.2, 1.8], [30, 6.2, 1.8]]) {
-      const a = deg * Math.PI / 180, d = [Math.cos(a), Math.sin(a)], n = [-d[1], d[0]];
-      const at = (s, side) => toW(B[0] + d[0] * L * s + n[0] * w * Math.sin(Math.PI * s) * side, B[1] + d[1] * L * s + n[1] * w * Math.sin(Math.PI * s) * side);
-      const ring = [0, at(.25, 1), at(.55, 1), at(.82, 1), at(1, 0), at(.82, -1), at(.55, -1), at(.25, -1)];
-      const idx = ring.map((p, k) => k === 0 ? 0 : stars.push(p) - 1);
-      for (let k = 0; k < idx.length; k++) lines.push([idx[k], idx[(k + 1) % idx.length]]);
-    }
-    const w0 = stars.length;
-    for (let k = 0; k < 8; k++) stars.push(toW(-11 + k * 22 / 7, -4.3 + Math.sin(k * 1.4) * .35));
-    for (let k = 0; k < 7; k++) lines.push([w0 + k, w0 + k + 1]);
-    // the seeds: one for every star of the lotus, and more that become loose stars around it
-    const extra = SMALL ? 30 : 60, N = stars.length + extra;
-    const g = new THREE.BufferGeometry(), tg = new Float32Array(N * 3), sd = new Float32Array(N * 4);
-    for (let i = 0; i < N; i++) {
-      const p = i < stars.length ? stars[i] : toW(R(-22, 22), R(-8, 16));
-      tg.set([p.x, p.y, p.z], i * 3);
-      sd.set([rnd(), rnd(), rnd(), i < stars.length ? 1 : 0], i * 4);
-    }
-    g.setAttribute('position', new THREE.BufferAttribute(tg, 3));
-    g.setAttribute('sd', new THREE.BufferAttribute(sd, 4));
-    const pts = new THREE.Points(g, new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
-      uniforms: { time, px: pxU, u: skyU, from: lotusU, gold: { value: PAL.gold }, rose: { value: PAL.petal } },
-      vertexShader: `attribute vec4 sd; uniform float time, px, u; uniform vec3 from; varying float vA; varying float vK;
-        void main(){
-          float ui = clamp((u - sd.x * .45) / .55, 0., 1.);
-          float e = ui * ui * (3. - 2. * ui);
-          vec3 st = from + vec3((sd.y - .5) * 1.2, .5 + sd.z * .4, (sd.z - .5) * 1.2);
-          vec3 p = mix(st, position, e);
-          p += vec3(sin(e * 6.28 + sd.y * 9.) * 2.5, sin(e * 3.14) * 4., cos(e * 5. + sd.z * 7.)) * (1. - e) * e * 2.;
-          vec4 mv = viewMatrix * vec4(p, 1.);
-          float tw = .7 + .3 * sin(time * (1.5 + sd.y * 2.) + sd.z * 40.);
-          vA = step(.001, ui) * mix(1., tw, e) * (sd.w > .5 ? 1. : .55);
-          vK = sd.w;
-          gl_PointSize = px * (sd.w > .5 ? 2.6 : 1.5) * 190. / -mv.z * (1. + (1. - e) * .8);
-          gl_Position = projectionMatrix * mv;
-        }`,
-      fragmentShader: `uniform vec3 gold, rose; varying float vA; varying float vK;
-        void main(){ float d = length(gl_PointCoord - .5); if (d > .5) discard;
-          vec3 c = mix(rose, gold, vK) * (smoothstep(.5, .0, d) * .5 + smoothstep(.16, .0, d) * 1.2);
-          gl_FragColor = vec4(c * vA, 1.);
-          #include <colorspace_fragment>
-        }`
-    }));
-    pts.frustumCulled = false; pts.layers.set(1);
-    scene.add(pts);
-    // the lines between the stars draw themselves once the seeds have arrived
-    const lp = new Float32Array(lines.length * 6), ord = new Float32Array(lines.length * 2);
-    lines.forEach(([a, b], k) => { lp.set([stars[a].x, stars[a].y, stars[a].z, stars[b].x, stars[b].y, stars[b].z], k * 6); ord[k * 2] = ord[k * 2 + 1] = k / lines.length; });
-    const lg = new THREE.BufferGeometry();
-    lg.setAttribute('position', new THREE.BufferAttribute(lp, 3));
-    lg.setAttribute('ord', new THREE.BufferAttribute(ord, 1));
-    const ls = new THREE.LineSegments(lg, new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
-      uniforms: { u: skyU, gold: { value: PAL.gold } },
-      vertexShader: `attribute float ord; varying float vO; void main(){ vO = ord; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }`,
-      fragmentShader: `uniform float u; uniform vec3 gold; varying float vO;
-        void main(){ float draw = clamp((u - .55) / .4, 0., 1.); if (vO > draw) discard;
-          gl_FragColor = vec4(gold * .3 * smoothstep(draw, draw - .08, vO), 1.);
-          #include <colorspace_fragment>
-        }`
-    }));
-    ls.frustumCulled = false; ls.layers.set(1);
-    scene.add(ls);
-  }
-
   /* ---------- the world under the river ---------- */
   const under = makeUnder({ time, SMALL, RM, pxU, glowTex });
+  /* ---------- the waterfall and the temple ---------- */
+  const falls = makeFalls({ time, SMALL, RM, pxU, glowTex });
 
   /* ---------- a soft cinematic glow on everything bright ---------- */
   const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: SMALL ? 0 : 4 }));
@@ -752,7 +701,7 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 
   /* ---------- the camera follows the story ---------- */
   const st = { s: 0, a: 4.3, h: 1.05 };
-  let kc = 0, moonZ = NaN, moonX = NaN, W = 0, Hh = 0, tS = 0, isUnder = true;
+  let kc = 0, moonZ = NaN, moonX = NaN, W = 0, Hh = 0, tS = 0, isUnder = true, isFalls = false;
   const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
   addEventListener('pointermove', (e) => { mouse.tx = e.clientX / innerWidth - .5; mouse.ty = e.clientY / innerHeight - .5; }, { passive: true });
   const flashEl = document.getElementById('flash');
@@ -766,6 +715,7 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
     renderer.setSize(w, h, false);
     composer.setPixelRatio(PR); composer.setSize(w, h);
     mirrorRT.setSize(Math.round(w * PR * .42), Math.round(h * PR * .42));
+    falls.setSize(w * PR, h * PR);
   }
 
   const look = new THREE.Vector3(), v3 = new THREE.Vector3();
@@ -774,10 +724,13 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
   // slide the frame sideways (view offset) so the subject sits where the text leaves room
   function offset() {
     kc = Math.min(.45, Math.max(-.45, kc));
-    if (kc > .002) camera.setViewOffset(W * (1 + 2 * kc), Hh, 0, 0, W, Hh);
-    else if (kc < -.002) camera.setViewOffset(W * (1 - 2 * kc), Hh, -2 * kc * W, 0, W, Hh);
+    // a wider frustum of which we draw one side: the aspect is the full one, so nothing is stretched
+    let full = W;
+    if (kc > .002) { full = W * (1 + 2 * kc); camera.setViewOffset(full, Hh, 0, 0, W, Hh); }
+    else if (kc < -.002) { full = W * (1 - 2 * kc); camera.setViewOffset(full, Hh, full - W, 0, W, Hh); }
     else camera.clearViewOffset();
-    camera.aspect = W / Hh; camera.updateProjectionMatrix();
+    camera.far = isFalls ? 260 : 105;
+    camera.aspect = full / Hh; camera.updateProjectionMatrix();
   }
   function steer(p, dt, hold) {
     v3.copy(p).project(camera);
@@ -795,9 +748,9 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
     mouse.y += (mouse.ty - mouse.y) * Math.min(1, dt * 3);
     const t = time.value;
     // a wash of light where the stem breaks the surface
-    const fl = tS < 2 ? sm(1.86, 2, tS) : 1 - sm(2, 2.2, tS);
-    if (flashEl) flashEl.style.opacity = (fl * .88).toFixed(3);
-    isUnder = tS < 2;
+    const fl = tS < 2.5 ? (tS < 2 ? sm(1.86, 2, tS) : 1 - sm(2, 2.2, tS)) : (tS < 3 ? sm(2.9, 3, tS) : 1 - sm(3, 3.07, tS)) * .6;
+    if (flashEl) { flashEl.style.opacity = (fl * .88).toFixed(3); flashEl.classList.toggle('mist', tS > 2.5); }
+    isUnder = tS < 2; isFalls = tS >= 3;
     if (isUnder) {
       const intro = RM ? 0 : introAt ? 1 - sm(0, 1, (performance.now() - introAt) / 5200) : 1;
       const subj = under.pose(tS, camera, mouse, intro);
@@ -805,22 +758,26 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
       setVis(0);
       return;
     }
+    if (isFalls) {
+      const L = falls.pose(tS, camera, mouse);
+      offset(); steer(v3.copy(L).setY(L.y + .42), dt, 0);
+      placeLotus(L.x, L.y + .42, L.z, t, 1 + .45 * sm(4.4, 5, tS));
+      return;
+    }
 
-    // above the water: the surface close-up, the drift down the river, then up into the sky
-    const close = 1 - sm(2.02, 2.5, tS), up = sm(4.1, 4.95, tS);
-    skyU.value = sm(4.12, 4.98, tS);
+    // above the water: the surface close-up, then the drift down the river
+    const close = 1 - sm(2.02, 2.5, tS);
+    scene.fog.density = fogU.fogDensity.value = (SMALL ? .02 : .019) + .055 * sm(2.82, 3, tS);
     const asp = Hh / (W || 1), aCover = asp > 1 ? 4.3 * asp : Math.max(4.3, 2.5 * asp);
-    st.s = Math.min(1, Math.max(0, (tS - 2.02) / (4.1 - 2.02))) * SMAX;
+    st.s = Math.min(1, Math.max(0, (tS - 2.02) / (3 - 2.02))) * SMAX;
     st.a = aCover + (9.5 - aCover) * (1 - close);
     st.h = 1.05 + (2.3 - 1.05) * (1 - close);
     const z = -st.s;
-    camera.position.set(rx(z) + mouse.x * 1.1 + (RM ? 0 : Math.sin(t * .35) * .12), st.h + up * 6 + (RM ? 0 : Math.sin(t * .5) * .04) - mouse.y * .4, z);
+    camera.position.set(rx(z) + mouse.x * 1.1 + (RM ? 0 : Math.sin(t * .35) * .12), st.h + (RM ? 0 : Math.sin(t * .5) * .04) - mouse.y * .4, z);
     const lz = z - st.a, lx = rx(lz) + (RM ? 0 : Math.sin(t * .3) * .3);
     lotusPos.set(lx, 0, lz);
-    lotusU.value.set(lx, .6, lz);
     const az = lz - 5;
     look.set(rx(az) * .35 + lx * .65, .55 + st.h * .12 + close * .75, az);
-    if (up > 0) look.lerp(CC, up * .92);
     camera.lookAt(look);
     const dbg = window.__gardenCam; if (dbg) { camera.position.fromArray(dbg.p); camera.lookAt(v3.fromArray(dbg.t)); }
     offset();
@@ -856,19 +813,22 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
     }
     flushGlows();
     // the 3D lotus, laid on the water; it opens as the story goes on
+    steer(v3.set(lx, .42, lz), dt, 0);
+    placeLotus(lx, .42, lz, t);
+  }
+  function placeLotus(lx, ly, lz, t, big = 1) {
     if (wrap) {
-      v3.set(lx, .42, lz);
-      if (up > .45) steer(CC, dt, 0); else steer(v3, dt, up * 2);
-      v3.set(lx, .42, lz).project(camera);
+      v3.set(lx, ly, lz).project(camera);
+      const front = v3.z < 1 ? 1 : 0;
       const x = (v3.x * .5 + .5) * W, y = (-v3.y * .5 + .5) * Hh;
-      const dist = camera.position.distanceTo(v3.set(lx, .42, lz));
+      const dist = camera.position.distanceTo(v3.set(lx, ly, lz));
       const pxPerUnit = Hh / (2 * dist * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
-      const s = 1.9 * pxPerUnit / 448;   // the lotus box is 560px; it renders fewer pixels and is scaled up
+      const s = 1.9 * big * pxPerUnit / 448;   // the lotus box is 560px; it renders fewer pixels and is scaled up
       const bob = RM ? 0 : Math.sin(t * 1.3) * 2.5;
       const tr = `translate3d(${(x - 280).toFixed(1)}px,${(y - 280 + bob).toFixed(1)}px,0) scale(${s.toFixed(3)})`;
       if (tr !== lastTr) { wrap.style.transform = tr; lastTr = tr; }
-      setVis(sm(2, 2.16, tS) * (1 - sm(4.5, 4.8, tS)));
-      window.Flower3D && window.Flower3D.scrub && window.Flower3D.scrub(sm(2.12, 3.95, tS));
+      setVis(sm(2, 2.16, tS) * front);
+      window.Flower3D && window.Flower3D.scrub && window.Flower3D.scrub(sm(2.12, 4.6, tS));
     }
   }
 
@@ -891,13 +851,14 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
     if (!RM) time.value += dt;
     frame(dt);
     // the glow is costly on the busy river: it fades out there and back in for the sky
-    const riverK = sm(2.15, 2.45, tS) * (1 - sm(4.05, 4.3, tS));
-    bloom.strength = .5 * (1 - riverK); bloom.enabled = bloom.strength > .01;
-    renderPass.scene = isUnder ? under.scene : scene;
-    if (!isUnder) renderMirror();
+    const riverK = sm(2.15, 2.45, tS) * (1 - sm(2.9, 3, tS));
+    bloom.strength = .5 * (1 - riverK) * (1 - .55 * sm(4.1, 4.8, tS)); bloom.enabled = bloom.strength > .01 && !window.__noBloom;
+    renderPass.scene = isUnder ? under.scene : isFalls ? falls.scene : scene;
+    if (isFalls) falls.renderMirror(renderer, camera);
+    else if (!isUnder) renderMirror();
     composer.render(dt);
   }
-  window.__garden = { scene, camera, renderer, st, STORY, under, composer, bloom };
+  window.__garden = { scene, camera, renderer, st, STORY, under, falls, composer, bloom };
   resize();
   requestAnimationFrame(loop);
   loadModels();
