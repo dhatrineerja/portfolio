@@ -20,7 +20,9 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
   const root = document.documentElement;
   if (!canvas) return;
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const SMALL = matchMedia('(max-width: 760px)').matches;
+  // the lighter build: phones, tablets and anything with little memory or few cores
+  const SMALL = matchMedia('(max-width: 760px)').matches || matchMedia('(pointer: coarse)').matches ||
+    (navigator.deviceMemory && navigator.deviceMemory <= 4) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
   const STORY = window.STORY || (window.STORY = { p: 0, want: .5, close: 1 });
 
   let renderer;
@@ -28,7 +30,7 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
   catch (e) { root.classList.add('no-webgl'); return; }
   root.classList.add('webgl');
 
-  let PR = Math.min(devicePixelRatio || 1, SMALL ? 1.5 : 1.75);
+  let PR = Math.min(devicePixelRatio || 1, SMALL ? 1.25 : 1.75), quality = 0;   // quality: 0 full, 1 no glow, 2 also a coarser mirror
   renderer.setPixelRatio(PR);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.shadowMap.enabled = !SMALL;
@@ -712,10 +714,14 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h || (w === W && h === Hh)) return;
     W = w; Hh = h;
+    // big screens: never draw more than about 1.8 million pixels a frame
+    const pr = Math.min(PR, Math.sqrt(1.8e6 / (w * h)));
+    renderer.setPixelRatio(pr); pxU.value = pr;
     renderer.setSize(w, h, false);
-    composer.setPixelRatio(PR); composer.setSize(w, h);
-    mirrorRT.setSize(Math.round(w * PR * .42), Math.round(h * PR * .42));
-    falls.setSize(w * PR, h * PR);
+    composer.setPixelRatio(pr); composer.setSize(w, h);
+    const mk = quality > 1 ? .55 : 1;
+    mirrorRT.setSize(Math.round(w * pr * .42 * mk), Math.round(h * pr * .42 * mk));
+    falls.setSize(w * pr * mk, h * pr * mk);
   }
 
   const look = new THREE.Vector3(), v3 = new THREE.Vector3();
@@ -842,25 +848,29 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
     if (wrap && !wrap.classList.contains('ready') && now < 40000 && now - lastDraw < (isUnder ? 30 : 90)) return;
     // a page covers the scene: draw it now and then, the backdrop hides it anyway
     if ((STORY.dim || 0) > .97 && now - lastDraw < 90) return;
+    // measure only frames drawn at full rate; step quality down while it stays slow
+    const throttled = now - lastDraw > 60;
     lastDraw = now;
-    acc += dt; frames++;
+    if (throttled) { acc = 0; frames = 0; }
+    else { acc += dt; frames++; }
     if (acc > 2.5) {
       const fps = frames / acc; acc = 0; frames = 0;
       const floor = fps < 30 ? .75 : 1;
       if (fps < 38 && PR > floor) { PR = Math.max(floor, PR - .25); renderer.setPixelRatio(PR); pxU.value = PR; W = 0; }
+      else if (fps < 26 && quality < 2) { quality++; W = 0; if (quality === 2 && PR > .6) { PR = .6; renderer.setPixelRatio(PR); pxU.value = PR; } }
     }
     resize();
     if (!RM) time.value += dt;
     frame(dt);
     // the glow is costly on the busy river: it fades out there and back in for the sky
     const riverK = sm(2.15, 2.45, tS) * (1 - sm(2.9, 3, tS));
-    bloom.strength = .5 * (1 - riverK) * (1 - .55 * sm(4.1, 4.8, tS)); bloom.enabled = bloom.strength > .01 && !window.__noBloom;
+    bloom.strength = .5 * (1 - riverK) * (1 - .55 * sm(4.1, 4.8, tS)); bloom.enabled = bloom.strength > .01 && quality < 1 && !window.__noBloom;
     renderPass.scene = isUnder ? under.scene : isFalls ? falls.scene : scene;
     if (isFalls) falls.renderMirror(renderer, camera);
     else if (!isUnder) renderMirror();
     composer.render(dt);
   }
-  window.__garden = { scene, camera, renderer, st, STORY, under, falls, composer, bloom };
+  window.__garden = { scene, camera, renderer, st, STORY, under, falls, composer, bloom, get quality() { return quality; }, SMALL };
   resize();
   requestAnimationFrame(loop);
   loadModels();
