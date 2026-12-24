@@ -124,9 +124,7 @@ main{position:relative;z-index:4}
 .stats span:last-child{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim)}
 
 /* ---------- hero ---------- */
-.hero{flex-direction:column;justify-content:flex-start;align-items:center;text-align:center;padding-top:clamp(110px,15vh,170px);min-height:100vh;min-height:100svh}
-.hero-kick{display:flex;align-items:center;gap:14px;font-size:11px;letter-spacing:.42em;text-transform:uppercase;color:var(--gold)}
-.hero-kick i{width:46px;height:1px;background:var(--gold);opacity:.6}
+.hero{flex-direction:column;justify-content:flex-start;align-items:center;text-align:center;padding-top:clamp(118px,17vh,200px);min-height:100vh;min-height:100svh}
 .hero-name{font:400 clamp(70px,13.2vw,236px)/.84 var(--serif);letter-spacing:-.025em;margin:18px 0 0;display:flex;flex-wrap:wrap;justify-content:center;column-gap:.22em;
   text-shadow:0 0 60px rgba(160,140,255,.15)}
 .hero-name .w2{padding-right:.06em}
@@ -134,8 +132,14 @@ main{position:relative;z-index:4}
 .hero-name{-webkit-text-stroke:.011em currentColor}
 .hero-name .w2 .wd-s>span{-webkit-text-stroke:.012em #F7D6CC}
 @media (max-width:640px){.hero-name{line-height:.96}}
-.hero-role{margin-top:20px;font-size:12.5px;letter-spacing:.34em;text-transform:uppercase;color:var(--mut)}
-.hero-role i{color:var(--gold);margin:0 8px;font-style:normal}
+/* role and college: one line, sized with the name, between two fading rules (stacked on phones) */
+.hero-role{margin-top:clamp(30px,5.5vh,58px);display:flex;align-items:center;justify-content:center;gap:clamp(14px,1.6vw,26px);
+  font-weight:500;font-size:clamp(13px,1.25vw,20px);letter-spacing:.24em;text-transform:uppercase;white-space:nowrap}
+.hero-role strong{font-weight:600;color:var(--ink)}
+.hero-role span{display:flex;align-items:center;gap:inherit;color:var(--gold)}
+.hero-role span::before{content:"";width:6px;height:6px;background:var(--gold);transform:rotate(45deg)}
+.hero-role::before,.hero-role::after{content:"";width:clamp(30px,7vw,120px);height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
+.hero-role::after{transform:scaleX(-1)}
 .hero-foot{position:absolute;left:clamp(22px,4vw,64px);right:clamp(22px,4vw,64px);bottom:clamp(24px,5vh,46px);display:flex;justify-content:space-between;align-items:flex-end;gap:30px;text-align:left}
 .hero-foot p{max-width:340px;font-size:13.5px;color:var(--mut)}
 .scroll-cue{display:flex;flex-direction:column;align-items:center;gap:12px;font-size:10.5px;letter-spacing:.32em;text-transform:uppercase;color:var(--mut)}
@@ -361,8 +365,10 @@ li.open .wd{grid-template-rows:1fr}
   .hero{padding-top:104px!important;justify-content:flex-start!important}
   .hero-foot{position:static;flex-direction:column;align-items:center;text-align:center;margin-top:26px;gap:0}
   .hero-foot p{max-width:300px}
-  .hero-role{font-size:10.5px;letter-spacing:.2em}
-  .hero-role i{margin:0 4px}
+  .hero-role{margin-top:28px;flex-direction:column;gap:10px;font-size:12.5px;letter-spacing:.2em}
+  .hero-role::before,.hero-role::after{display:none}
+  .hero-role span{gap:10px}
+  .hero-role span::before{display:none}
   .hero-foot .scroll-cue{position:absolute;left:50%;bottom:22px;transform:translateX(-50%)}
   .stats b{font-size:36px}
 }
@@ -489,5 +495,4 @@ li.open .wd{grid-template-rows:1fr}
   .research .paper{display:none}
   .beats{min-height:220px}
   .hero{padding-top:64px}
-  .hero-kick{display:none}
 }
