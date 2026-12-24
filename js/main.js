@@ -372,3 +372,16 @@
   for (const e of ['touchstart', 'mousedown']) addEventListener(e, () => { held = true; clearTimeout(timer); }, { passive: true });
   for (const e of ['touchend', 'touchcancel', 'mouseup']) addEventListener(e, () => { held = false; wait(); }, { passive: true });
 })();
+
+/* ---------- Samsung Internet: its dark mode repaints the page but does not tell the site, so on it the
+   phone colours written for dark mode (the media rules in style.css) are always switched on ---------- */
+(() => {
+  if (!/SamsungBrowser/i.test(navigator.userAgent)) return;
+  for (const sheet of document.styleSheets) {
+    let rules;
+    try { rules = sheet.cssRules; } catch (e) { continue; }   // the font stylesheet is another origin's
+    for (const r of rules) {
+      if (r.media && r.media.mediaText.includes('prefers-color-scheme')) r.media.mediaText = '(pointer: coarse), (max-width: 760px)';
+    }
+  }
+})();
