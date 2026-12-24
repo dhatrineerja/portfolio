@@ -2,204 +2,180 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dhatri Neerja · Data Science &amp; AI/ML</title>
-<meta name="description" content="Interactive portfolio dashboard of Dhatri Neerja, B.Tech Computer Science (Data Science) student at DJSCE, Mumbai: research on small language models for agentic tool use, ML and NLP projects, experience, certifications and education.">
-<meta name="theme-color" content="#F2DFE9">
+<meta name="description" content="Dhatri Neerja: B.Tech Computer Science (Data Science) at DJSCE, Mumbai. Research on small language models for agentic MCP tool use, LLM agents, NLP and ML projects.">
+<meta name="theme-color" content="#07081A">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Dhatri Neerja · Data Science &amp; AI/ML">
-<meta property="og:description" content="Research on small language models for agentic tool use, ML and NLP projects, experience and education: an interactive portfolio.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='%23AF6E96'%3E%3Ccircle cx='50' cy='29' r='21'/%3E%3Ccircle cx='50' cy='71' r='21'/%3E%3Ccircle cx='29' cy='50' r='21'/%3E%3Ccircle cx='71' cy='50' r='21'/%3E%3Ccircle cx='50' cy='50' r='20'/%3E%3C/g%3E%3C/svg%3E">
+<meta property="og:description" content="A walk down a moonlit river: research on small language models for tool use, LLM agents, NLP and ML projects.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2307081A'/%3E%3Cpath d='M50 22c9 12 12 22 0 46-12-24-9-34 0-46Z' fill='%23F2CF8C'/%3E%3Cpath d='M50 68C40 52 30 46 18 46c4 14 16 22 32 22Zm0 0c10-16 20-22 32-22-4 14-16 22-32 22Z' fill='%23E9B8CF'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap">
 <link rel="stylesheet" href="css/style.css">
-<script>try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&!sessionStorage.getItem("introSeen")){document.documentElement.classList.add("is-intro");sessionStorage.setItem("introSeen","1")}}catch(e){}</script>
 </head>
 <body>
-<!-- opening transition: mark → name → mark fills with the backdrop and opens to full screen → panels arrive -->
-<div class="intro" id="intro" aria-hidden="true">
-  <div class="intro-fill"><div class="atm"></div></div>
-  <div class="intro-logo"><svg class="mk" viewBox="0 0 100 100" fill="currentColor"><circle cx="50" cy="29" r="21"/><circle cx="50" cy="71" r="21"/><circle cx="29" cy="50" r="21"/><circle cx="71" cy="50" r="21"/><circle cx="50" cy="50" r="20"/></svg><span class="intro-name">Dhatri Neerja</span></div>
-  <button class="intro-skip" type="button" tabindex="-1">Skip</button>
+
+<!-- the world: a moonlit river garden (js/garden.js) and the 3D lotus floating on it (js/lotus.js) -->
+<canvas id="scene" aria-hidden="true"></canvas>
+<div class="lotus" id="lotus"><iframe title="3D lotus flower: drag to turn it, tap it to make it bloom" allow="autoplay; fullscreen; xr-spatial-tracking"></iframe></div>
+<div class="veil" aria-hidden="true"></div>
+
+<!-- loading -->
+<div class="loader" id="loader" aria-hidden="true">
+  <svg class="ld-ring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="54"/><circle class="ld-arc" cx="60" cy="60" r="54" pathLength="100"/></svg>
+  <svg class="ld-lotus" viewBox="0 0 100 100"><path d="M50 18c10 13 13 25 0 50-13-25-10-37 0-50Z"/><path d="M50 68C38 52 27 45 14 45c4 15 17 23 36 23Zm0 0c12-16 23-23 36-23-4 15-17 23-36 23Z"/></svg>
+  <p class="ld-name">Dhatri Neerja</p>
+  <p class="ld-pct"><span id="ldPct">0</span>%</p>
 </div>
-<div class="app">
 
-  <!-- ============ LEFT: profile ============ -->
-  <aside class="col left glass" aria-label="Profile">
-    <div class="hd">About me<a class="dot" href="assets/Dhatri_Neerja_Resume.pdf" download aria-label="Download resume"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg></a></div>
-    <div class="me">
-      <span class="hi">Hi, I’m</span>
-      <h2 class="nm">Dhatri Neerja</h2>
-      <span class="role">Data Science &amp; AI/ML<br>DJSCE, Mumbai</span>
-      <p class="bio">I build LLM agents, NLP and ML apps, and I’m a contributing author on research that trains small language models to use tools.</p>
-      <button class="now2" type="button" data-go="experience"><span class="dotlive" aria-hidden="true"></span><span><small>Currently</small>AI/ML Head · DJS Compute</span></button>
+<div class="cursor" id="cursor" aria-hidden="true"><i></i></div>
+
+<header class="hud">
+  <a class="brand" href="#top" aria-label="Back to the top"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 18c10 13 13 25 0 50-13-25-10-37 0-50Z"/><path d="M50 68C38 52 27 45 14 45c4 15 17 23 36 23Zm0 0c12-16 23-23 36-23-4 15-17 23-36 23Z"/></svg><span>Dhatri Neerja</span></a>
+  <nav class="menu" aria-label="Sections">
+    <a href="#research">Research</a><a href="#work">Work</a><a href="#path">Path</a><a href="#toolkit">Toolkit</a><a href="#contact">Contact</a>
+  </nav>
+  <a class="hello" href="mailto:dhatrineerja@gmail.com"><span>Say hello</span></a>
+</header>
+
+<nav class="rail" id="rail" aria-label="Chapters"></nav>
+<nav class="life" id="life" aria-label="Stages of the lotus"></nav>
+<div class="flash" id="flash" aria-hidden="true"></div>
+
+<main id="story">
+
+  <!-- ===== Hero ===== -->
+  <section class="ch hero" id="top" data-side="center" data-name="Prelude">
+    <p class="hero-kick" data-reveal>Portfolio <i></i> MMXXVI</p>
+    <h1 class="hero-name" aria-label="Dhatri Neerja"><span class="w1" data-split>Dhatri</span><span class="w2" data-split>Neerja</span></h1>
+    <p class="hero-role" data-reveal>Data Science &amp; AI/ML <i>·</i> DJSCE, Mumbai</p>
+    <div class="hero-foot" data-reveal>
+      <p>I build LLM agents, NLP and ML apps, and I’m a contributing author on research that trains small language models to use tools.</p>
+      <a class="scroll-cue" href="#prologue"><span>Follow the seed</span><i aria-hidden="true"></i></a>
     </div>
-    <div class="ics">
-      <a href="mailto:dhatrineerja@gmail.com" aria-label="Email"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></a>
-      <a href="https://www.linkedin.com/in/dhatri-neerja-51a652334" target="_blank" rel="noopener" aria-label="LinkedIn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 10v7M8 7v.5M12 17v-4a2 2 0 0 1 4 0v4"/></svg></a>
-      <a href="https://github.com/dhatrineerja" target="_blank" rel="noopener" aria-label="GitHub"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M9 19c-4 1.5-4-2-6-2m12 4v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6 0C6.8 2.8 5.8 3.1 5.8 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg></a>
-      <a href="assets/Dhatri_Neerja_Resume.pdf" download aria-label="Download resume"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M9 14h6M9 17h4"/></svg></a>
-    </div>
+  </section>
 
-  </aside>
-
-  <!-- ============ CENTRE: stage ============ -->
-  <main class="stage" id="stage">
-    <div class="atm" aria-hidden="true"></div>
-    <img class="photo" src="assets/hero.jpg" alt="" onerror="this.remove()">
-
-    <div class="topbar">
-      <nav class="rail" aria-label="Sections" id="tabs"></nav>
-      <button class="btn d cta" type="button" data-go="contact">Get in touch<span aria-hidden="true">→</span></button>
-    </div>
-
-    <div class="views" id="views">
-
-      <!-- Cover slide -->
-      <section class="view cover" id="v-home" data-title="Cover" data-sub="Portfolio">
-        <div class="corner l">/data science &amp; ai/ml</div><div class="corner r">2026</div>
-        <div class="lotus" id="lotus"><iframe title="3D lotus flower: drag to turn it, tap it to make it bloom again" allow="autoplay; fullscreen; xr-spatial-tracking"></iframe></div>
-        <div class="cv-mid">
-          <h1 class="cv-title">PORTFOLIO</h1>
-          <p class="cv-by">by Dhatri Neerja</p>
-        </div>
-        <div class="cv-foot">
-          <p class="cv-links"><a href="mailto:dhatrineerja@gmail.com">Email</a><span>|</span><a href="https://www.linkedin.com/in/dhatri-neerja-51a652334" target="_blank" rel="noopener">LinkedIn</a><span>|</span><a href="https://github.com/dhatrineerja" target="_blank" rel="noopener">GitHub</a></p>
-          <button class="btn d" type="button" data-go="contents">Open portfolio <span aria-hidden="true">→</span></button>
-          <p class="cv-hint">or press →</p>
-        </div>
-      <p class="cv-credit">3D lotus: <a href="https://sketchfab.com/3d-models/lotus-flower-blooming-animation-771bfb8b865d47ba96b1ebb333029cfd" target="_blank" rel="noopener">Alexander Ruletik</a>, after <a href="https://sketchfab.com/3d-models/lotus-flower-9e7321596cd74adba98e7f410fb65990" target="_blank" rel="noopener">Aamir Shah</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p></section>
-
-      <!-- Contents slide -->
-      <section class="view" id="v-contents" data-title="Contents" data-sub="What’s inside">
-        <h2 class="vt">Contents</h2>
-        <ol class="toc" id="toc"></ol>
-      </section>
-
-      <!-- Overview / summary -->
-      <section class="view" id="v-overview" data-title="Overview" data-sub="Professional summary">
-        <p class="eyebrow">Dhatri Neerja · Data Science &amp; AI/ML</p>
-        <h1 class="hero pitch">Turning ML research into <em class="acc">apps people can use.</em></h1>
-        <div class="stats">
-          <button type="button" data-go="education"><b><span data-count="9.46" data-dec="2">9.46</span><small>/10</small></b><span class="lb">CGPA</span></button>
-          <button type="button" data-go="research"><b><small class="from">51% →</small><span data-count="88">88</span><small>%</small></b><span class="lb">Tool selection, after training</span></button>
-          <button type="button" data-go="projects"><b><span data-count="5">5</span></b><span class="lb">Projects &amp; research</span></button>
-          <button type="button" data-go="experience"><b><span data-count="13">13</span></b><span class="lb">Mentees led</span></button>
-        </div>
-        <div class="card summary">
-          <p class="clamp" id="sumtext">B.Tech Computer Science (Data Science) student with hands-on experience building end-to-end machine learning and NLP applications, including LLM-based agents, recommendation systems and predictive models. Contributing author on a research paper (under journal review) on training small language models for agentic MCP tool use. Proficient in Python, Scikit-learn and LangChain/LangGraph, with a strong foundation in exploratory data analysis, model evaluation and deploying solutions with Streamlit. Looking for opportunities to apply analytical and ML engineering skills to real-world business problems.</p>
-          <div class="acts"><button class="link" type="button" id="more" aria-expanded="false" aria-controls="sumtext">Read more</button><span class="sp"></span><button class="btn d" type="button" data-go="projects">View projects</button><a class="btn" href="assets/Dhatri_Neerja_Resume.pdf" download>Resume</a></div>
-        </div>
-        <div class="feat">
-          <div class="fh">Featured work<button type="button" data-go="projects">All projects →</button></div>
-          <div class="fgrid">
-            <button type="button" class="fcard" data-project="slm"><span class="fk hot">Under review</span><b>SLMs for agentic MCP tool use</b><span>Tool selection 51% → 88%</span><i aria-hidden="true">↗</i></button>
-            <button type="button" class="fcard" data-project="agent"><span class="fk">LangGraph</span><b>LLM agent</b><span>Multistep reasoning with memory and tools</span><i aria-hidden="true">↗</i></button>
-            <button type="button" class="fcard" data-project="netflix"><span class="fk">NLP</span><b>Netflix recommender</b><span>TF-IDF + cosine similarity, Streamlit app</span><i aria-hidden="true">↗</i></button>
-          </div>
-        </div>
-      </section>
-
-      <!-- Skills -->
-      <section class="view" id="v-skills" data-title="Skills" data-sub="Tap a skill to see where I used it">
-        <h2 class="vt">Skills</h2>
-        <div class="seg" role="tablist" aria-label="Skill categories" id="skcat"></div>
-        <div class="card skpanel"><div class="chips" id="skchips"></div><div class="usedin" id="usedin" aria-live="polite"></div></div>
-      </section>
-
-      <!-- Research -->
-      <section class="view" id="v-research" data-title="Research &amp; publications" data-sub="Small LMs for agentic MCP tool use">
-        <div class="card">
-          <div class="rhead"><span class="pill">Under review</span><span class="mut">Contributing author</span></div>
-          <h2 class="ptitle">Small Language Models for Agentic MCP Tool Use: A REPL-Based Agent Harness</h2>
-          <p class="mut sm">Under review at Empirical Software Engineering (Springer) and Journal of Computer · Preprint forthcoming with public release of adapters, training data and evaluation artifacts</p>
-        </div>
-        <div class="seg" role="tablist" aria-label="Research steps" id="rtabs"></div>
-        <div class="card rpanel" id="rpanel" role="tabpanel"></div>
-      </section>
-
-      <!-- Projects -->
-      <section class="view" id="v-projects" data-title="Projects" data-sub="Pick a project to explore">
-        <h2 class="vt">Projects</h2>
-        <div class="pwrap">
-          <div class="plist" id="plist" role="tablist" aria-label="Projects"></div>
-          <div class="card pdetail" id="pdetail" role="tabpanel"></div>
-        </div>
-      </section>
-
-      <!-- Experience -->
-      <section class="view" id="v-experience" data-title="Experience" data-sub="Leadership and hands-on work">
-        <h2 class="vt">Experience</h2>
-        <div class="acc" id="acc"></div>
-      </section>
-
-      <!-- Certifications + participation -->
-      <section class="view" id="v-certifications" data-title="Certifications" data-sub="Courses, badges and competitions">
-        <h2 class="vt">Certifications</h2>
-        <div class="cgrid">
-          <div class="card cert"><span class="pill s">Sep 2026</span><b>AWS Certified DevOps Engineer – Professional</b><span class="mut">Packt, via Coursera</span><a href="https://coursera.org/verify/5R9XHRU9LAI8" target="_blank" rel="noopener">Verify ↗</a></div>
-          <div class="card cert"><span class="pill s">Sep 2026</span><b>Machine Learning in Production</b><span class="mut">DeepLearning.AI, via Coursera</span><a href="https://coursera.org/verify/2RQNWPNDTDEK" target="_blank" rel="noopener">Verify ↗</a></div>
-          <div class="card cert"><span class="pill s">2026 · 20 hours</span><b>AWS Academy Graduate – Cloud Foundations</b><span class="mut">AWS Academy (training badge)</span><a href="https://credly.com/go/gyvE4Ld0" target="_blank" rel="noopener">View badge ↗</a></div>
-        </div>
-        <h2 class="vt sm2">Participation</h2>
-        <div class="card part">
-          <div><b>Kartavya’26 – National Level Sustainable Case Study Competition</b>
-          <p>Certificate of Participation, Round 2 (Case Synopsis). Participated as Team FutureMinds, representing Dwarkadas J. Sanghvi College of Engineering (DJSCE), Mumbai. Organised by Birla Institute of Technology (BIT), Mesra, Ranchi; certificate issued via Unstop.</p></div>
-          <span class="pill">Round 2</span>
-        </div>
-      </section>
-
-      <!-- Education -->
-      <section class="view" id="v-education" data-title="Education" data-sub="Degree, entrance exams and school">
-        <h2 class="vt">Education</h2>
-        <div class="card edu">
-          <svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" fill="none" stroke="#fff" stroke-width="10"/><circle class="rfill" cx="60" cy="60" r="50" fill="none" stroke="#B88365" stroke-width="10" stroke-linecap="round" pathLength="100" stroke-dasharray="100" style="--v:94.6" transform="rotate(-90 60 60)"/></svg>
-          <div><b class="deg">B.Tech, Computer Science (Data Science)</b><span class="mut">Dwarkadas J. Sanghvi College of Engineering, Mumbai · Third year</span><p class="cg"><b>9.46</b><span>/10 current CGPA (till 4th semester)</span></p></div>
-        </div>
-        <div class="scores">
-          <div class="card sc"><small>JEE Mains (2024)</small><b>95.8<span>%</span></b><i style="--v:95.8"></i></div>
-          <div class="card sc"><small>MHT-CET (2024)</small><b>97.98<span>%</span></b><i style="--v:97.98"></i></div>
-          <div class="card sc"><small>HSC · Thakur Vidya Mandir<br>Maharashtra State Board</small><b>87.67<span>%</span></b><i style="--v:87.67"></i></div>
-          <div class="card sc"><small>SSC · Thakur Public School<br>ICSE</small><b>98.6<span>%</span></b><i style="--v:98.6"></i></div>
-        </div>
-      </section>
-
-      <!-- Contact -->
-      <section class="view" id="v-contact" data-title="Contact" data-sub="Open to internships and opportunities">
-        <h2 class="vt">Let’s work together</h2>
-        <div class="cwrap">
-          <div class="card">
-            <p class="mut">Open to internships and opportunities in data science and ML engineering.</p>
-            <p class="mail">dhatrineerja@gmail.com</p>
-            <div class="acts"><button class="btn d" type="button" data-copy="dhatrineerja@gmail.com">Copy email</button><a class="btn" href="https://www.linkedin.com/in/dhatri-neerja-51a652334" target="_blank" rel="noopener">LinkedIn</a><a class="btn" href="https://github.com/dhatrineerja" target="_blank" rel="noopener">GitHub</a><a class="btn" href="assets/Dhatri_Neerja_Resume.pdf" download>Resume</a></div>
-          </div>
-          <form class="card form" id="form">
-            <label for="fname">Your name</label><input id="fname" name="fname" autocomplete="name" required>
-            <label for="fmsg">Message</label><textarea id="fmsg" name="fmsg" rows="4" required></textarea>
-            <button class="btn d" type="submit">Send via email</button>
-            <p class="mut sm">Opens your email app with the message filled in.</p>
-          </form>
-        </div>
-      </section>
-    </div>
-
-    <!-- player bar: section navigator -->
-    <div class="player">
-      <div class="pinfo"><small id="pk">1 / 8 · Overview</small><button class="pnext" type="button" id="pnext"><span>Next</span><strong id="pt">Skills</strong><i aria-hidden="true">→</i></button></div>
-      <div class="pctl">
-        <button class="pv" type="button" id="prev" aria-label="Previous section"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
-        <button class="pv k" type="button" id="auto" aria-label="Play tour of all sections"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></button>
-        <button class="pv" type="button" id="next" aria-label="Next section"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+  <!-- ===== I. Prologue ===== -->
+  <section class="ch" id="prologue" data-side="left" data-name="Prologue">
+    <div class="panel">
+      <p class="num" data-reveal><b>I</b>Prologue</p>
+      <h2 class="big" data-split>Turning ML research into <em>apps people can use.</em></h2>
+      <p class="lede" data-reveal>B.Tech Computer Science (Data Science) student with hands-on experience building end-to-end machine learning and NLP applications, including LLM-based agents, recommendation systems and predictive models. Contributing author on a research paper (under journal review) on training small language models for agentic MCP tool use.</p>
+      <p class="body" data-reveal>Proficient in Python, Scikit-learn and LangChain/LangGraph, with a strong foundation in exploratory data analysis, model evaluation and deploying solutions with Streamlit. Looking for opportunities to apply analytical and ML engineering skills to real-world business problems.</p>
+      <div class="stats" data-reveal>
+        <div><b><span data-count="9.46" data-dec="2">9.46</span><small>/10</small></b><span>CGPA</span></div>
+        <div><b><small>51→</small><span data-count="88">88</span><small>%</small></b><span>Tool selection, after training</span></div>
+        <div><b><span data-count="5">5</span></b><span>Projects &amp; research</span></div>
+        <div><b><span data-count="13">13</span></b><span>Mentees led</span></div>
       </div>
-      <div class="pbar"><i id="pbar"></i></div>
     </div>
-  </main>
+  </section>
 
-</div>
+  <!-- ===== II. Research (told in five beats while you scroll) ===== -->
+  <section class="ch research" id="research" data-side="left" data-name="Research">
+    <div class="sticky">
+      <div class="panel wide">
+        <p class="num"><b>II</b>Research <span class="tag">Under review</span></p>
+        <div class="beats" id="beats"></div>
+        <div class="beat-nav"><div class="ticks" id="ticks"></div><span class="beat-k" id="beatK">01 / 05</span></div>
+        <p class="paper"><b>Small Language Models for Agentic MCP Tool Use: A REPL-Based Agent Harness</b> · contributing author · under review at Empirical Software Engineering (Springer) and Journal of Computer</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== III. Work ===== -->
+  <section class="ch" id="work" data-side="right" data-name="Work">
+    <div class="panel">
+      <p class="num" data-reveal><b>III</b>Selected work</p>
+      <h2 class="big" data-split>Things I’ve <em>built.</em></h2>
+      <ol class="works" id="works"></ol>
+    </div>
+  </section>
+
+  <!-- ===== IV. Path ===== -->
+  <section class="ch" id="path" data-side="left" data-name="Path">
+    <div class="panel">
+      <p class="num" data-reveal><b>IV</b>Experience</p>
+      <h2 class="big" data-split>Leading, learning, <em>building.</em></h2>
+      <ol class="path" id="roles"></ol>
+    </div>
+  </section>
+
+  <!-- ===== V. Toolkit ===== -->
+  <section class="ch" id="toolkit" data-side="right" data-name="Toolkit">
+    <div class="panel">
+      <p class="num" data-reveal><b>V</b>Toolkit</p>
+      <h2 class="big" data-split>What I <em>work with.</em></h2>
+      <p class="hint" data-reveal>Hover or tap a skill to see where I used it.</p>
+      <div class="kit" id="kit"></div>
+      <p class="used" id="used" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <!-- ===== VI. Recognition ===== -->
+  <section class="ch" id="recognition" data-side="left" data-name="Recognition">
+    <div class="panel">
+      <p class="num" data-reveal><b>VI</b>Certifications</p>
+      <h2 class="big" data-split>Always <em>learning.</em></h2>
+      <ul class="certs">
+        <li data-reveal><span class="when">Sep 2026</span><b>AWS Certified DevOps Engineer – Professional</b><span class="by">Packt, via Coursera</span><a href="https://coursera.org/verify/5R9XHRU9LAI8" target="_blank" rel="noopener">Verify ↗</a></li>
+        <li data-reveal><span class="when">Sep 2026</span><b>Machine Learning in Production</b><span class="by">DeepLearning.AI, via Coursera</span><a href="https://coursera.org/verify/2RQNWPNDTDEK" target="_blank" rel="noopener">Verify ↗</a></li>
+        <li data-reveal><span class="when">2026 · 20 hours</span><b>AWS Academy Graduate – Cloud Foundations</b><span class="by">AWS Academy training badge</span><a href="https://credly.com/go/gyvE4Ld0" target="_blank" rel="noopener">Badge ↗</a></li>
+      </ul>
+      <div class="part" data-reveal>
+        <p class="eyebrow">Participation</p>
+        <b>Kartavya’26 – National Level Sustainable Case Study Competition</b>
+        <p>Certificate of Participation, Round 2 (Case Synopsis), as Team FutureMinds, representing DJSCE, Mumbai. Organised by Birla Institute of Technology (BIT), Mesra, Ranchi; issued via Unstop.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== VII. Foundations ===== -->
+  <section class="ch" id="foundations" data-side="right" data-name="Foundations">
+    <div class="panel">
+      <p class="num" data-reveal><b>VII</b>Education</p>
+      <h2 class="big" data-split>The <em>foundations.</em></h2>
+      <div class="degree" data-reveal>
+        <svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><circle class="arc" cx="60" cy="60" r="52" pathLength="100" style="--v:94.6"/></svg>
+        <div class="cg"><b><span data-count="9.46" data-dec="2">9.46</span></b><span>/10 CGPA</span></div>
+        <div class="dg"><b>B.Tech, Computer Science (Data Science)</b><span>Dwarkadas J. Sanghvi College of Engineering, Mumbai · third year · CGPA till 4th semester</span></div>
+      </div>
+      <div class="scores">
+        <div data-reveal><b><span data-count="95.8" data-dec="1">95.8</span>%</b><span>JEE Mains 2024</span><i style="--v:95.8"></i></div>
+        <div data-reveal><b><span data-count="97.98" data-dec="2">97.98</span>%</b><span>MHT-CET 2024</span><i style="--v:97.98"></i></div>
+        <div data-reveal><b><span data-count="87.67" data-dec="2">87.67</span>%</b><span>HSC · Thakur Vidya Mandir · Maharashtra State Board</span><i style="--v:87.67"></i></div>
+        <div data-reveal><b><span data-count="98.6" data-dec="1">98.6</span>%</b><span>SSC · Thakur Public School · ICSE</span><i style="--v:98.6"></i></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Epilogue ===== -->
+  <section class="ch finale" id="contact" data-side="left" data-name="Epilogue">
+    <p class="num" data-reveal><b>VIII</b>Epilogue</p>
+    <h2 class="huge" data-split>Let’s make something <em>bloom.</em></h2>
+    <p class="lede c" data-reveal>Open to internships and opportunities in data science and ML engineering.</p>
+    <a class="mail" href="mailto:dhatrineerja@gmail.com" data-reveal>dhatrineerja@gmail.com</a>
+    <div class="links" data-reveal>
+      <button type="button" class="pill" data-copy="dhatrineerja@gmail.com">Copy email</button>
+      <a class="pill" href="https://www.linkedin.com/in/dhatri-neerja-51a652334" target="_blank" rel="noopener">LinkedIn ↗</a>
+      <a class="pill" href="https://github.com/dhatrineerja" target="_blank" rel="noopener">GitHub ↗</a>
+      <a class="pill" href="assets/Dhatri_Neerja_Resume.pdf" download>Résumé ↓</a>
+    </div>
+    <footer class="credits">
+      <p>Designed and built by Dhatri Neerja · 2026</p>
+      <p>3D lotus: <a href="https://sketchfab.com/3d-models/lotus-flower-blooming-animation-771bfb8b865d47ba96b1ebb333029cfd" target="_blank" rel="noopener">Alexander Ruletik</a>, after <a href="https://sketchfab.com/3d-models/lotus-flower-9e7321596cd74adba98e7f410fb65990" target="_blank" rel="noopener">Aamir Shah</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>) · Garden: <a href="https://poly.pizza/u/Quaternius" target="_blank" rel="noopener">Quaternius</a> (CC0), konta johanna, Hugo Gibson, Poly by Google (<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>) · <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a></p>
+    </footer>
+  </section>
+
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://static.sketchfab.com/api/sketchfab-viewer-1.12.1.js"></script>
 <script src="js/lotus.js"></script>
 <script src="js/main.js"></script>
+<script src="js/garden.js"></script>
 </body>
 </html>
