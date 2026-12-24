@@ -385,3 +385,19 @@
     }
   }
 })();
+
+/* ---------- résumé: opens to read; the Download button inside is the only thing that saves it ---------- */
+(() => {
+  const view = document.getElementById('cvview');
+  if (!view || !view.showModal) return;              // old browsers follow the link to the PDF instead
+  addEventListener('click', e => {
+    const open = e.target.closest('[data-cv]');
+    if (open) {
+      e.preventDefault();
+      view.querySelectorAll('img[data-src]').forEach(im => { im.src = im.dataset.src; im.removeAttribute('data-src'); });
+      view.showModal();
+      view.querySelector('.cv-pages').scrollTop = 0;
+    } else if (e.target === view || e.target.closest('.cv-x')) view.close();   // the x, or a tap outside
+  });
+})();
+

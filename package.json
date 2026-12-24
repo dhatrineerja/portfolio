@@ -1,0 +1,14 @@
+{
+  "name": "dhatri-neerja-portfolio",
+  "private": true,
+  "description": "Portfolio of Dhatri Neerja: a scroll story told with three.js",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "bundle": "esbuild src/garden.js --bundle --minify --format=iife --legal-comments=eof --outfile=js/garden.js"
+  },
+  "devDependencies": {
+    "esbuild": "0.24.2",
+    "three": "0.159.0"
+  }
+}

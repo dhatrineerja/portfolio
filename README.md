@@ -9,16 +9,24 @@ It is a static site (plain HTML, CSS and JavaScript) told as one scroll story: *
 3. **Waterfall** (Toolkit, Recognition): the river runs through a garden to the edge of a cliff. The lotus and a few paper lanterns go over with the water, fall into a misty canyon pool, and float on towards a torii gate.
 4. **Temple** (Foundations, Epilogue): beyond the gate is a temple pond with stone lanterns, bamboo and a pagoda. Night turns to dawn, lotuses open around yours in a wave of gold glitter, and birds cross the rising sun.
 
-Between sections the 3D story has the whole screen; at each section its text takes over the screen on a dark backdrop. A fixed bar at the top holds the section links, GitHub, LinkedIn, email and the résumé download, and a segmented line along its lower edge shows the current stage (click one to jump to it). The lotus opens a little more as you scroll. Tap it to make it bounce, scatter pollen and bloom.
+Between sections the 3D story has the whole screen; at each section its text takes over the screen on a dark backdrop. A fixed bar at the top holds the section links, GitHub, LinkedIn, LeetCode and the résumé, and a segmented line along its lower edge shows the current stage (click one to jump to it). The lotus opens a little more as you scroll. Tap it to make it bounce, scatter pollen and bloom.
 
 ## Run it locally
 
-Open `index.html` in a browser, or serve the folder:
+You need [Node.js](https://nodejs.org) (version 18 or later). Once, in this folder:
 
 ```bash
-python -m http.server 8000
-# then open http://localhost:8000
+npm install
 ```
+
+Then, every time you work on the site:
+
+```bash
+npm run dev
+# then open http://localhost:5173
+```
+
+Leave it running while you edit. Saving `index.html`, a file in `css/` or `js/` reloads the browser by itself. Saving a file in `src/` rebuilds the 3D story (`js/garden.js`) first, then reloads. Stop it with Ctrl+C.
 
 The 3D lotus loads from Sketchfab, so it needs an internet connection. Without WebGL, the page still works and shows the text chapters.
 
@@ -35,7 +43,9 @@ js/temple-models.js     the temple's 3D models (torii, pagoda, stone lantern, ba
 src/garden.js           the river garden, the camera and the stage switching
 src/underwater.js       the underwater act: seed, roots, stem, koi, reeds, light
 src/falls.js            the waterfall and the temple pond at dawn
-assets/Dhatri_Neerja_Resume.pdf   resume for the download button (not in the repo: add your own copy)
+scripts/dev.mjs         the local preview server (npm run dev)
+assets/Dhatri_Neerja_Resume.pdf   the résumé (public: keep the phone number out of it)
+assets/resume-1.jpg, -2.jpg       its pages as pictures, for the on-page viewer: remake them when the PDF changes
 ```
 
 ## How the story works
@@ -47,16 +57,28 @@ assets/Dhatri_Neerja_Resume.pdf   resume for the download button (not in the rep
 
 ## Rebuild the garden
 
-The page needs no build step. Only if you change a file in `src/`, rebuild `js/garden.js` with:
+`npm run dev` rebuilds `js/garden.js` for you. To rebuild it once without the preview server:
 
+```bash
+npm run bundle
 ```
-npm install three@0.159 esbuild
-npx esbuild src/garden.js --bundle --minify --format=iife --legal-comments=eof --outfile=js/garden.js
+
+Commit the rebuilt `js/garden.js` with your change: the live site serves that file as it is and runs no build of its own.
+
+## Put it online with Vercel
+
+1. Sign in at [vercel.com](https://vercel.com) with GitHub, choose **Add New → Project** and import this repository.
+2. Leave **Framework Preset** on **Other**, and leave the build command and output directory empty. Deploy.
+
+From then on, every push to `main` updates the live site within a minute or so. A push to any other branch gets its own preview address, so you can try a change online before it goes live:
+
+```bash
+git checkout -b new-idea      # try something
+git push -u origin new-idea   # Vercel posts a preview link for this branch
+git checkout main && git merge new-idea && git push   # make it live
 ```
 
-## Deploy with GitHub Pages
-
-Go to **Settings → Pages**, set the source to **Deploy from a branch**, choose `main` and `/ (root)`, then save. The site will be published at `https://dhatrineerja.github.io/portfolio/`.
+`.vercelignore` keeps the build tools and the `src/` sources off the live site.
 
 ## Credits
 
