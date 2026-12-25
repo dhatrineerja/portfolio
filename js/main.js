@@ -215,16 +215,27 @@
   /* ---------------- the story: scroll → camera, lotus side, beats ---------------- */
   const research = $('#research');
   let ticking = false;
-  // the story clock, 0 -> 5: every [data-t] element (the full-screen travels and the pages) pins a value
-  // to the moment its top reaches the top of the screen; between two of them it runs evenly.
+  // the story clock, 0 -> 5: each page holds the scene at its own data-t, and the clock runs only on the
+  // full-screen travels between pages, from the page before to the page after.
   // 0-2 the seed grows up through the water, 2-3 the river, 3-4 over the waterfall, 4-5 the temple at dawn
   const anchors = $$('#story [data-t]');
   const pages = $$('.page'), pagebg = $('#pagebg');
+  // the lines on the scenes: each fades in and out over its own stretch (data-in to data-out) of the travel
+  const lines = $$('.tv-line').map(el => ({ el, home: el.parentNode, a: +el.dataset.in, b: +el.dataset.out, o: 0 }));
+  function sayLine(travel, q) {
+    for (const l of lines) {
+      const k = (q - l.a) / (l.b - l.a);
+      const o = l.home === travel && k > 0 && k < 1 ? Math.min(1, k / .2, (1 - k) / .2) : 0;
+      if (o === l.o && !o) continue;
+      l.o = o; l.el.style.opacity = o.toFixed(3); l.el.style.visibility = o ? 'visible' : 'hidden';
+      l.el.style.transform = reduce ? 'none' : 'translateY(' + ((.5 - k) * 36).toFixed(1) + 'px)';
+    }
+  }
   const LIFE = [
     { from: 0, to: 2, name: 'Seed', href: '#top' },
-    { from: 2, to: 3, name: 'River', href: '#work' },
-    { from: 3, to: 4, name: 'Waterfall', href: '#toolkit' },
-    { from: 4, to: 5, name: 'Temple', href: '#foundations' }
+    { from: 2, to: 3, name: 'River', href: '#research' },
+    { from: 3, to: 4, name: 'Waterfall', href: '#path' },
+    { from: 4, to: 5, name: 'Temple', href: '#recognition' }
   ];
   $('#life').innerHTML = LIFE.map(g => '<a href="' + g.href + '"><span>' + g.name + '</span><b><i></i></b></a>').join('');
   const stageLinks = $$('#life a'), stageFill = $$('#life a i');
@@ -243,14 +254,21 @@
     STORY.want = id === 'contact' && innerWidth > 1100 ? .73 : .5;
     let t = 0;
     for (let i = anchors.length - 1; i >= 0; i--) {
-      const top = i === 0 ? 0 : Math.min(max, anchors[i].offsetTop);
-      if (y >= top || i === 0) {
-        const last = i === anchors.length - 1;
-        const end = last ? max : Math.min(max, anchors[i + 1].offsetTop);
-        const a = +anchors[i].dataset.t, b = last ? 5 : +anchors[i + 1].dataset.t;
-        t = a + (b - a) * Math.min(1, Math.max(0, (y - top) / Math.max(1, end - top)));
-        break;
+      const el = anchors[i], top = i === 0 ? 0 : el.offsetTop;
+      if (y < top && i > 0) continue;
+      const next = anchors[i + 1];
+      if (el.classList.contains('travel')) {
+        // the scene has the screen to itself from here until the next page starts to show
+        const q = Math.min(1, Math.max(0, (y - top) / Math.max(1, Math.min(max, next.offsetTop) - vh - top)));
+        const from = i === 1 ? +el.dataset.t : +anchors[i - 1].dataset.t;
+        t = from + (+next.dataset.t - from) * q;
+        sayLine(el, q);
+      } else {
+        // a page of text: the scene behind it holds still (only the opening screen starts the seed moving)
+        t = i === 0 ? +next.dataset.t * Math.min(1, Math.max(0, y / Math.max(1, next.offsetTop))) : +el.dataset.t;
+        sayLine(null, 0);
       }
+      break;
     }
     STORY.t = t;
     // the pages: their text takes the whole screen over a dark backdrop, fading in and out at the edges
@@ -344,33 +362,81 @@
   });
 })();
 
-/* ---------- settle on the first line: a scroll that stops with a section half on screen is finished for you ---------- */
+/* ---------- land on the first line: scrolling into a section carries on, in one movement, to its first line.
+   The section a scroll starts from never pulls the reader back. The browser does the moving, so it stays
+   smooth while the 3D scene is busy ---------- */
 (() => {
   const sections = [...document.querySelectorAll('#story > .page, #story > .finale')];
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
-  let last = scrollY, dir = 0, timer = 0, held = false, jumping = 0;
-  const settle = () => {
-    if (held || !dir || Date.now() < jumping) return;
-    const vh = innerHeight, max = document.documentElement.scrollHeight - vh;
+  const ios = window.CSS && CSS.supports('-webkit-touch-callout', 'none');   // let its momentum finish first
+  let last = scrollY, start = scrollY, dir = 0, timer = 0, held = false, jumping = 0, moving = false;
+  let goal = null, since = 0, lastWheel = 0, seen = -1;
+
+  // while it glides, the rest of the same spin of the wheel is ignored, so it cannot run past the first line
+  const hush = (e) => {
+    if (e.ctrlKey) return;
+    const now = e.timeStamp, quiet = now - lastWheel;   // when the wheel turned, not when a slow frame got to it
+    lastWheel = now;
+    if ((goal === null && quiet > 140) || now - since > 2600) return release();
+    e.preventDefault();
+  };
+  let hushed = false;
+  const release = () => { if (hushed) { removeEventListener('wheel', hush, { passive: false }); hushed = false; } goal = null; start = last = scrollY; };
+  const land = (to) => {
+    goal = to; seen = -1; since = lastWheel = performance.now(); clearTimeout(timer);
+    if (!hushed) { addEventListener('wheel', hush, { passive: false }); hushed = true; }
+    scrollTo({ top: to, behavior: calm.matches ? 'instant' : 'smooth' });
+    timer = setTimeout(rest, 160);
+  };
+  // the section this scroll is heading into, if it is close enough to finish the move
+  const next = (near) => {
+    const vh = innerHeight, max = document.documentElement.scrollHeight - vh, y = scrollY;
     for (const s of sections) {
-      const r = s.getBoundingClientRect(), top = r.top;
-      const arriving = dir > 0 && top > 1 && top < vh * .65;            // coming down, the section has only partly arrived
-      const overshot = dir > 0 && top < -1 && top > -vh * .15 && r.height <= vh * 1.05; // a one-screen section, scrolled just past
-      const returning = dir < 0 && top < -1 && top > -vh * .65;          // coming back up into it
-      if (!arriving && !overshot && !returning) continue;
-      const to = Math.min(max, Math.round(scrollY + top));
-      dir = 0;
-      if (Math.abs(to - scrollY) > 1) scrollTo({ top: to, behavior: calm.matches ? 'auto' : 'smooth' });
+      const top = Math.min(max, s.offsetTop), gap = top - y;
+      if (dir > 0 && top > start + 1 && gap < vh * near && gap > -vh) return top;
+      // coming back up: a one-screen section lands at once, a long one only when its top is nearly there
+      const long = s.offsetHeight > vh * 1.3;
+      if (dir < 0 && top < start - 1 && gap < vh * .5 && gap > -vh * (long ? (moving ? 0 : .35) : near)) return top;
+    }
+    return null;
+  };
+  // the scroll has stopped
+  const rest = () => {
+    moving = false;
+    if (goal !== null) {
+      if (Math.abs(scrollY - goal) > 1.5 && performance.now() - since < 2600) {
+        if (scrollY === seen) scrollTo({ top: goal, behavior: calm.matches ? 'instant' : 'smooth' });   // a stray tick of the wheel cut it short
+        seen = scrollY; timer = setTimeout(rest, 160); return;
+      }
+      goal = null; since = performance.now(); start = last = scrollY; dir = 0;
+      setTimeout(() => { if (goal === null) release(); }, 500);
       return;
     }
+    if (held || !dir || Date.now() < jumping) { if (!held) start = scrollY; return; }
+    const to = next(.75);
+    dir = 0;
+    if (to !== null && Math.abs(to - scrollY) > 1) land(to); else start = scrollY;
   };
-  const wait = () => { clearTimeout(timer); timer = setTimeout(settle, 180); };
-  addEventListener('scroll', () => { const y = scrollY; if (y !== last) dir = y > last ? 1 : -1; last = y; wait(); }, { passive: true });
-  // a jump from a link already knows where it is going: stay out of its way, even if a slow frame pauses it
-  addEventListener('click', e => { if (e.target.closest('a[href^="#"]')) { jumping = Date.now() + 2500; dir = 0; } }, true);
+  const wait = () => { clearTimeout(timer); timer = setTimeout(rest, 120); };
+  addEventListener('scroll', () => {
+    const y = scrollY;
+    if (y !== last) dir = y > last ? 1 : -1;
+    last = y; moving = true;
+    if (goal === null && !held && !ios && Date.now() >= jumping) {
+      const to = next(.45);
+      if (to !== null && Math.abs(to - y) > 1) return land(to);
+    }
+    wait();
+  }, { passive: true });
+  // a jump (a link, Home, End) already knows where it is going: stay out of its way
+  const jump = () => { release(); jumping = Date.now() + 2500; dir = 0; };
+  addEventListener('click', e => { if (e.target.closest('a[href^="#"]')) jump(); }, true);
+  addEventListener('keydown', e => { if (e.key === 'Home' || e.key === 'End') jump(); });
+  addEventListener('resize', () => { if (goal === null) start = last = scrollY; });
   // never fight a finger or a dragged scrollbar
-  for (const e of ['touchstart', 'mousedown']) addEventListener(e, () => { held = true; clearTimeout(timer); }, { passive: true });
+  for (const e of ['touchstart', 'mousedown']) addEventListener(e, () => { release(); held = true; clearTimeout(timer); }, { passive: true });
   for (const e of ['touchend', 'touchcancel', 'mouseup']) addEventListener(e, () => { held = false; wait(); }, { passive: true });
+  addEventListener('wheel', () => { held = false; }, { passive: true });   // letting go of a scrollbar sends no mouseup
 })();
 
 /* ---------- Samsung Internet: its dark mode repaints the page but does not tell the site, so on it the

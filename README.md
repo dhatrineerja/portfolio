@@ -4,10 +4,10 @@ Personal portfolio of Dhatri Neerja, a B.Tech Computer Science (Data Science) st
 
 It is a static site (plain HTML, CSS and JavaScript) told as one scroll story: **the life of a lotus**. It has four stages, and each one belongs to a set of chapters:
 
-1. **Seed** (Prelude, Prologue, Research): deep under the river, a glowing seed rests in the mud and sends out gold roots. A stem grows up through the water past reeds, koi and shafts of moonlight while the five research steps play out beside it, then breaks the surface in a wash of light.
-2. **River** (Work, Path): the lotus drifts down a moonlit river garden, past paper lanterns, fountains and a bridge.
-3. **Waterfall** (Toolkit, Recognition): the river runs through a garden to the edge of a cliff. The lotus and a few paper lanterns go over with the water, fall into a misty canyon pool, and float on towards a torii gate.
-4. **Temple** (Foundations, Epilogue): beyond the gate is a temple pond with stone lanterns, bamboo and a pagoda. Night turns to dawn, lotuses open around yours in a wave of gold glitter, and birds cross the rising sun.
+1. **Seed** (Prelude, Prologue, Education): deep under the river, a glowing seed rests in the mud and sends out gold roots. A stem grows up through the water past reeds, koi and shafts of moonlight and breaks the surface in a wash of light.
+2. **River** (Research, Work): the lotus drifts down a moonlit river garden, past paper lanterns, fountains and a bridge.
+3. **Waterfall** (Experience, Toolkit): the river runs through a garden to the edge of a cliff. The lotus and a few paper lanterns go over with the water, fall into a misty canyon pool, and float on towards a torii gate.
+4. **Temple** (Certifications, Epilogue): beyond the gate is a temple pond with stone lanterns, bamboo and a pagoda. Night turns to dawn, lotuses open around yours in a wave of gold glitter, and birds cross the rising sun.
 
 Between sections the 3D story has the whole screen; at each section its text takes over the screen on a dark backdrop. A fixed bar at the top holds the section links, GitHub, LinkedIn, LeetCode and the résumé, and a segmented line along its lower edge shows the current stage (click one to jump to it). The lotus opens a little more as you scroll. Tap it to make it bounce, scatter pollen and bloom.
 

@@ -465,6 +465,10 @@ li.open .wd{grid-template-rows:1fr}
 /* ================= the story: full-screen travel, then full-screen pages ================= */
 .travel{position:relative;height:var(--h,120vh);pointer-events:none}
 .tv-cue{position:sticky;top:calc(100vh - 96px);top:calc(100svh - 96px);display:flex;align-items:center;justify-content:center;gap:12px;margin:0;font-size:10px;letter-spacing:.32em;text-transform:uppercase;color:var(--mut);text-shadow:0 1px 14px rgba(3,4,14,.9)}
+.tv-line{position:fixed;z-index:2;left:0;right:0;top:clamp(116px,17vh,190px);margin:0 auto;padding:0 24px;max-width:22em;opacity:0;visibility:hidden;text-align:center;text-wrap:balance;font:400 clamp(26px,3vw,46px)/1.18 var(--serif);color:var(--ink);text-shadow:0 1px 3px rgba(3,4,14,.75),0 2px 26px rgba(3,4,14,.9)}
+.tv-line::before{content:"";position:absolute;z-index:-1;inset:-70px -12%;background:radial-gradient(closest-side,rgba(8,7,26,var(--shade,.42)),rgba(8,7,26,calc(var(--shade,.42)*.62)) 50%,transparent);pointer-events:none}
+.travel[data-t="4.42"] .tv-line{--shade:.82}   /* the bright dawn at the temple */
+.tv-line cite{display:block;margin-top:14px;font-family:var(--sans);font-size:11px;font-style:normal;letter-spacing:.28em;text-transform:uppercase;color:var(--gold)}
 .tv-cue span{color:var(--dim)}
 .tv-cue b{font:italic 400 15px var(--serif);letter-spacing:0;color:var(--gold)}
 .tv-cue i{width:1px;height:26px;margin-left:4px;background:linear-gradient(180deg,var(--gold),transparent);animation:cue 2.2s var(--ease) infinite}
@@ -541,6 +545,15 @@ li.open .wd{grid-template-rows:1fr}
   .beats{min-height:220px}
   .hero{padding-top:64px}
 }
+
+/* every section starts its first line at the same height */
+:root{--first:clamp(120px,15vh,150px)}
+@media (max-width:640px){:root{--first:96px}}
+@media (max-height:520px) and (orientation:landscape){:root{--first:64px}}
+.page:not(.research),.finale{align-items:flex-start;padding-top:var(--first)}
+.research.page .sticky{align-items:flex-start;justify-content:center;padding-top:var(--first)}
+.pg-head{top:var(--first)}
+@media (max-width:1100px){.finale{align-items:center}}
 
 /* phones and tablets in dark mode: a brighter, yellower gold (the soft one comes out tan or brown) */
 @media (prefers-color-scheme:dark) and (pointer:coarse),(prefers-color-scheme:dark) and (max-width:760px){
