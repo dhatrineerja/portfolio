@@ -362,79 +362,130 @@
   });
 })();
 
-/* ---------- land on the first line: scrolling into a section carries on, in one movement, to its first line.
-   The section a scroll starts from never pulls the reader back. The browser does the moving, so it stays
-   smooth while the 3D scene is busy ---------- */
+/* ---------- scrolling: every section lands on its first line, in one movement.
+   The wheel and the touchpad drive one spring (glide), so nothing else moves the page at the same time.
+   Fingers, keys and the scrollbar scroll as usual; when they stop near a first line, the page finishes the move ---------- */
 (() => {
   const sections = [...document.querySelectorAll('#story > .page, #story > .finale')];
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
-  const ios = window.CSS && CSS.supports('-webkit-touch-callout', 'none');   // let its momentum finish first
-  let last = scrollY, start = scrollY, dir = 0, timer = 0, held = false, jumping = 0, moving = false;
-  let goal = null, since = 0, lastWheel = 0, seen = -1;
+  const limit = () => document.documentElement.scrollHeight - innerHeight;
+  const topOf = (s) => Math.min(limit(), s.offsetTop);
+  const isLong = (s) => s.offsetHeight > innerHeight * 1.3;
 
-  // while it glides, the rest of the same spin of the wheel is ignored, so it cannot run past the first line
-  const hush = (e) => {
-    if (e.ctrlKey) return;
-    const now = e.timeStamp, quiet = now - lastWheel;   // when the wheel turned, not when a slow frame got to it
-    lastWheel = now;
-    if ((goal === null && quiet > 140) || now - since > 2600) return release();
-    e.preventDefault();
+  /* the glide */
+  let pos = scrollY, goal = pos, speed = 0, gliding = false, then = 0, put = -1;
+  let locked = false, landed = 0, lastWheel = 0, lastPush = 0, way = 0, quiet = 0;
+  const lotus = document.querySelector('#lotus iframe');
+  let lotusTimer = 0;
+  const step = (now) => {
+    if (!gliding) return;
+    const dt = Math.min(.1, Math.max(0, now - then) / 1000), W = 10; then = now;
+    // a critically damped spring: the speed never jumps, and it never swings past
+    const d = pos - goal, c = speed + W * d, e = Math.exp(-W * dt);
+    let to = goal + (d + c * dt) * e;
+    speed = (speed - W * c * dt) * e;
+    if ((d < 0 && to > goal) || (d > 0 && to < goal)) { to = goal; speed = 0; }
+    pos = to;
+    if (Math.abs(goal - pos) < .4 && Math.abs(speed) < 8) { pos = goal; speed = 0; gliding = false; if (locked && !landed) landed = now; }
+    scrollTo({ top: pos, behavior: 'instant' });
+    put = scrollY;
+    if (gliding) requestAnimationFrame(step);
   };
-  let hushed = false;
-  const release = () => { if (hushed) { removeEventListener('wheel', hush, { passive: false }); hushed = false; } goal = null; start = last = scrollY; };
-  const land = (to) => {
-    goal = to; seen = -1; since = lastWheel = performance.now(); clearTimeout(timer);
-    if (!hushed) { addEventListener('wheel', hush, { passive: false }); hushed = true; }
-    scrollTo({ top: to, behavior: calm.matches ? 'instant' : 'smooth' });
-    timer = setTimeout(rest, 160);
-  };
-  // the section this scroll is heading into, if it is close enough to finish the move
-  const next = (near) => {
-    const vh = innerHeight, max = document.documentElement.scrollHeight - vh, y = scrollY;
+  const glide = () => { if (!gliding) { gliding = true; then = performance.now(); requestAnimationFrame(step); } };
+  const halt = () => { gliding = false; locked = false; landed = 0; speed = 0; pos = goal = scrollY; clearTimeout(quiet); };
+  const settleOn = (top) => { goal = top; locked = true; landed = 0; };
+  // the wheel has gone quiet: finish the move if a first line is close ahead
+  const finish = () => {
+    if (locked) return;
+    const vh = innerHeight;
     for (const s of sections) {
-      const top = Math.min(max, s.offsetTop), gap = top - y;
-      if (dir > 0 && top > start + 1 && gap < vh * near && gap > -vh) return top;
-      // coming back up: a one-screen section lands at once, a long one only when its top is nearly there
-      const long = s.offsetHeight > vh * 1.3;
-      if (dir < 0 && top < start - 1 && gap < vh * .5 && gap > -vh * (long ? (moving ? 0 : .35) : near)) return top;
+      const gap = topOf(s) - goal;
+      if ((way > 0 && gap > 0 && gap < vh * .75) || (way < 0 && gap < 0 && gap > -vh * (isLong(s) ? .35 : .75) && topOf(s) < from - 1)) {
+        settleOn(topOf(s)); return glide();
+      }
+    }
+  };
+  let from = scrollY;     // where this push started
+  addEventListener('wheel', (e) => {
+    if (e.ctrlKey || e.shiftKey || !e.deltaY || calm.matches || e.target.closest('dialog, .sheet') || document.body.classList.contains('sheet-open')) return;
+    if (!e.cancelable) return;
+    e.preventDefault();
+    const vh = innerHeight, now = e.timeStamp, size = Math.abs(e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? vh : 1));
+    const dir = e.deltaY > 0 ? 1 : -1, rest = now - lastWheel;
+    if (!gliding && Math.abs(scrollY - pos) > 1) { pos = goal = scrollY; speed = 0; locked = false; }
+    const fresh = rest > 140 || dir !== way, harder = size > lastPush * 1.6 && size > 12;
+    if (fresh) from = pos;
+    if (locked) {
+      // on the way to a first line, or just there: the rest of the same push is spent
+      const done = landed && (fresh || (harder && now - landed > 120) || (size >= 60 && now - landed > 450));
+      if (!done && dir === way) { lastWheel = now; lastPush = size; return; }
+      locked = false; landed = 0; from = pos; if (dir !== way) goal = pos;
+    } else if (dir !== way) goal = pos;
+    way = dir; lastWheel = now; lastPush = size;
+    let to = Math.min(limit(), Math.max(0, goal + dir * size));
+    for (const s of dir > 0 ? sections : [...sections].reverse()) {
+      const top = topOf(s);
+      if (dir > 0 ? top > goal + 1 && top <= to + vh * .45 : top < goal - 1 && top >= to - (isLong(s) ? 0 : vh * .45)) { settleOn(top); to = top; break; }
+    }
+    goal = to; clearTimeout(quiet); quiet = setTimeout(finish, 130);
+    // the lotus would catch the wheel as it passes under the pointer
+    if (lotus) { lotus.style.pointerEvents = 'none'; clearTimeout(lotusTimer); lotusTimer = setTimeout(() => { lotus.style.pointerEvents = ''; }, 700); }
+    glide();
+  }, { passive: false });
+
+  /* fingers, keys and the scrollbar */
+  const ios = window.CSS && CSS.supports('-webkit-touch-callout', 'none');   // let its momentum finish first
+  let last = scrollY, start = scrollY, turn = 0, timer = 0, held = false, jumping = 0, aim = null, since = 0;
+  const next = (near, moving) => {
+    const vh = innerHeight, y = scrollY;
+    for (const s of sections) {
+      const top = topOf(s), gap = top - y;
+      if (turn > 0 && top > start + 1 && gap < vh * near && gap > -vh) return top;
+      if (turn < 0 && top < start - 1 && gap < vh * .5 && gap > -vh * (isLong(s) ? (moving ? 0 : .35) : near)) return top;
     }
     return null;
   };
-  // the scroll has stopped
+  const land = (to) => {
+    aim = to; since = performance.now(); clearTimeout(timer);
+    scrollTo({ top: to, behavior: calm.matches ? 'instant' : 'smooth' });
+    timer = setTimeout(rest, 160);
+  };
   const rest = () => {
-    moving = false;
-    if (goal !== null) {
-      if (Math.abs(scrollY - goal) > 1.5 && performance.now() - since < 2600) {
-        if (scrollY === seen) scrollTo({ top: goal, behavior: calm.matches ? 'instant' : 'smooth' });   // a stray tick of the wheel cut it short
-        seen = scrollY; timer = setTimeout(rest, 160); return;
-      }
-      goal = null; since = performance.now(); start = last = scrollY; dir = 0;
-      setTimeout(() => { if (goal === null) release(); }, 500);
-      return;
+    if (aim !== null) {
+      if (Math.abs(scrollY - aim) > 1.5 && performance.now() - since < 1600) { timer = setTimeout(rest, 160); return; }
+      aim = null; start = last = scrollY; turn = 0; return;
     }
-    if (held || !dir || Date.now() < jumping) { if (!held) start = scrollY; return; }
-    const to = next(.75);
-    dir = 0;
+    if (held || !turn || Date.now() < jumping) { if (!held) start = scrollY; return; }
+    const to = next(.75, false);
+    turn = 0;
     if (to !== null && Math.abs(to - scrollY) > 1) land(to); else start = scrollY;
   };
   const wait = () => { clearTimeout(timer); timer = setTimeout(rest, 120); };
   addEventListener('scroll', () => {
     const y = scrollY;
-    if (y !== last) dir = y > last ? 1 : -1;
-    last = y; moving = true;
-    if (goal === null && !held && !ios && Date.now() >= jumping) {
-      const to = next(.45);
+    if (gliding || Math.abs(y - put) < 1) {
+      if (gliding && Math.abs(y - put) > 2 && put >= 0 && Math.abs(y - pos) > 2) { pos = y; }   // something else moved the page: carry on from there
+      last = start = y; turn = 0; aim = null; clearTimeout(timer); return;
+    }
+    put = -1;
+    if (y !== last) turn = y > last ? 1 : -1;
+    last = y;
+    if (aim === null && !held && !ios && Date.now() >= jumping) {
+      const to = next(.45, true);
       if (to !== null && Math.abs(to - y) > 1) return land(to);
     }
     wait();
   }, { passive: true });
   // a jump (a link, Home, End) already knows where it is going: stay out of its way
-  const jump = () => { release(); jumping = Date.now() + 2500; dir = 0; };
+  const jump = () => { halt(); put = -1; aim = null; clearTimeout(timer); jumping = Date.now() + 2500; turn = 0; };
   addEventListener('click', e => { if (e.target.closest('a[href^="#"]')) jump(); }, true);
-  addEventListener('keydown', e => { if (e.key === 'Home' || e.key === 'End') jump(); });
-  addEventListener('resize', () => { if (goal === null) start = last = scrollY; });
+  addEventListener('keydown', e => {
+    if (e.key === 'Home' || e.key === 'End') jump();
+    else if (gliding && /^(Arrow|Page| )/.test(e.key)) { halt(); put = -1; }
+  });
+  addEventListener('resize', () => { if (!gliding && aim === null) start = last = scrollY; });
   // never fight a finger or a dragged scrollbar
-  for (const e of ['touchstart', 'mousedown']) addEventListener(e, () => { release(); held = true; clearTimeout(timer); }, { passive: true });
+  for (const e of ['touchstart', 'mousedown']) addEventListener(e, () => { halt(); put = -1; aim = null; start = last = scrollY; held = true; clearTimeout(timer); }, { passive: true });
   for (const e of ['touchend', 'touchcancel', 'mouseup']) addEventListener(e, () => { held = false; wait(); }, { passive: true });
   addEventListener('wheel', () => { held = false; }, { passive: true });   // letting go of a scrollbar sends no mouseup
 })();

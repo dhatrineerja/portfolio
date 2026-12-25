@@ -30,7 +30,14 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
   catch (e) { root.classList.add('no-webgl'); return; }
   root.classList.add('webgl');
 
-  let PR = Math.min(devicePixelRatio || 1, SMALL ? 1.25 : 1.75), quality = 0;   // quality: 0 full, 1 no glow, 2 also a coarser mirror
+  // graphics built into the processor: start a step lighter
+  const LITE = (() => {
+    try {
+      const gl = renderer.getContext(), x = gl.getExtension('WEBGL_debug_renderer_info');
+      return /intel|uhd|iris|radeon\(tm\) graphics|vega|swiftshader|basic render/i.test(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+    } catch (e) { return false; }
+  })();
+  let PR = Math.min(devicePixelRatio || 1, SMALL ? 1.25 : LITE ? 1 : 1.75), quality = 0;   // quality: 0 full, 1 no glow, 2 also a coarser mirror
   renderer.setPixelRatio(PR);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.shadowMap.enabled = !SMALL;
@@ -636,15 +643,37 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
     }
     flushLamps();
     falls.addModels(M, place);
-    loadTemple();
     renderer.shadowMap.needsUpdate = true;
+    loadTemple(warmUp);
+  }
+
+  // draw every scene once, very small, while the loading screen is up: otherwise each one would freeze the
+  // page for a moment the first time it is scrolled to
+  async function warmUp() {
+    const pause = () => new Promise(r => setTimeout(r, 0));
+    const rt = new THREE.WebGLRenderTarget(64, 36, { type: THREE.HalfFloatType });
+    try {
+      for (const v of [2.1, 2.35, 2.6, 2.85, 3.1, 3.35, 3.6, 3.9, 4.15, 4.4, 4.7, 5]) {
+        if (tS > .4) break;                      // already on the move: do not get in the way
+        resize();
+        const was = tS; tS = v; frame(0, v); camera.updateMatrixWorld();
+        const sc = isFalls ? falls.scene : scene;
+        if (isFalls) falls.renderMirror(renderer, camera); else renderMirror();
+        renderer.setRenderTarget(rt); renderer.clear(); renderer.render(sc, camera); renderer.setRenderTarget(null);
+        tS = was; frame(0, was);
+        await pause();
+      }
+    } catch (e) { console.warn('warm-up skipped', e); renderer.setRenderTarget(null); }
+    rt.dispose();
+    window.Flower3D && window.Flower3D.scrub && window.Flower3D.scrub(0);
+    acc = frames = 0;
     root.classList.add('garden-ready');
     window.dispatchEvent(new Event('gardenready'));
   }
 
-  function loadTemple() {
+  function loadTemple(ready) {
     const go = () => {
-      const src = window.TEMPLE_MODELS; if (!src) return falls.addTemple({}, place);
+      const src = window.TEMPLE_MODELS; if (!src) { falls.addTemple({}, place); return ready(); }
       const loader = new GLTFLoader(), G = {}, keys = Object.keys(src); let left = keys.length;
       const done = () => {
         const T = {};
@@ -653,6 +682,7 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
         if (G.toro) T.toro = prep(G.toro.scene, 2.7, tint('#8A8698', .55));
         if (G.bamboo) T.bamboo = prep(G.bamboo.scene, 8, tint('#4F7A52', .3));
         falls.addTemple(T, place);
+        ready();
       };
       keys.forEach(k => {
         const s = atob(src[k]), u = new Uint8Array(s.length);
@@ -661,7 +691,7 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
       });
     };
     const sc = document.createElement('script');
-    sc.src = 'js/temple-models.js'; sc.async = true; sc.onload = go; sc.onerror = () => falls.addTemple({}, place);
+    sc.src = 'js/temple-models.js'; sc.async = true; sc.onload = go; sc.onerror = () => { falls.addTemple({}, place); ready(); };
     document.head.appendChild(sc);
   }
   function loadModels() {
@@ -687,7 +717,7 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
   const falls = makeFalls({ time, SMALL, RM, pxU, glowTex });
 
   /* ---------- a soft cinematic glow on everything bright ---------- */
-  const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: SMALL ? 0 : 4 }));
+  const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: SMALL ? 0 : LITE ? 2 : 4 }));
   const renderPass = new RenderPass(under.scene, camera);
   const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .5, .5, .74);
   // a stray NaN pixel would be smeared into a black block by the blur: clear them first
@@ -715,7 +745,7 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
     if (!w || !h || (w === W && h === Hh)) return;
     W = w; Hh = h;
     // big screens: never draw more than about 1.8 million pixels a frame
-    const pr = Math.min(PR, Math.sqrt(1.8e6 / (w * h)));
+    const pr = Math.min(PR, Math.sqrt((LITE ? 1.2e6 : 1.8e6) / (w * h)));
     renderer.setPixelRatio(pr); pxU.value = pr;
     renderer.setSize(w, h, false);
     composer.setPixelRatio(pr); composer.setSize(w, h);
@@ -744,10 +774,15 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
     const r = RM ? 1 : Math.min(1, dt * 2.4);
     kc += (err * (1 - hold) - kc * hold * .5) * r;
   }
-  function setVis(v) { const s = v.toFixed(2); if (s !== lastVis && wrap) { wrap.style.setProperty('--vis', s); wrap.style.visibility = v < .01 ? 'hidden' : ''; lastVis = s; } }
+  let parked = false;
+  function park(on) {
+    if (!wrap || parked === on || (on && !wrap.classList.contains('ready'))) return;
+    parked = on; wrap.style.translate = on ? '-300vw 0' : '';
+  }
+  function setVis(v) { park(v < .01); const s = v.toFixed(2); if (s !== lastVis && wrap) { wrap.style.setProperty('--vis', s); wrap.style.visibility = v < .01 ? 'hidden' : ''; lastVis = s; } }
 
-  function frame(dt) {
-    const T = STORY.t ?? STORY.p * 5;
+  function frame(dt, at) {
+    const T = at ?? STORY.t ?? STORY.p * 5;
     const k = RM ? 1 : 1 - Math.exp(-dt * 2.2);
     tS += (T - tS) * k;
     mouse.x += (mouse.tx - mouse.x) * Math.min(1, dt * 3);
@@ -839,25 +874,28 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
   }
 
   // keep it smooth: if frames run slow, lower the resolution a step
-  let last = performance.now(), acc = 0, frames = 0, lastDraw = 0;
+  let last = performance.now(), acc = 0, frames = 0, lastDraw = 0, rested = false, odd = false, mirrored = 0;
   function loop(now) {
     requestAnimationFrame(loop);
     const dt = Math.min(.05, (now - last) / 1000); last = now;
     if (document.hidden || window.__gardenPause) return;
     // while the lotus viewer loads, draw the garden less often (under the water it is cheap)
-    if (wrap && !wrap.classList.contains('ready') && now < 40000 && now - lastDraw < (isUnder ? 30 : 90)) return;
-    // a page covers the scene: draw it now and then, the backdrop hides it anyway
-    if ((STORY.dim || 0) > .97 && now - lastDraw < 90) return;
-    // measure only frames drawn at full rate; step quality down while it stays slow
-    const throttled = now - lastDraw > 60;
+    if (wrap && !wrap.classList.contains('ready') && now < 40000 && now - lastDraw < 30) return;
+    // a page of text covers the scene: let it come to rest, then stop drawing until it shows again
+    if ((STORY.dim || 0) > .97) {
+      rested = true;
+      if (Math.abs((STORY.t ?? 0) - tS) < .004 || now - lastDraw < 90) return;
+    }
+    // measure the frames drawn at full rate; step quality down while it stays slow
+    const gap = now - lastDraw;
     lastDraw = now;
-    if (throttled) { acc = 0; frames = 0; }
-    else { acc += dt; frames++; }
-    if (acc > 2.5) {
+    if (rested || gap > 700 || !root.classList.contains('garden-ready')) { acc = 0; frames = 0; rested = false; }
+    else { acc += gap / 1000; frames++; }
+    if (acc > 1.5) {
       const fps = frames / acc; acc = 0; frames = 0;
       const floor = fps < 30 ? .75 : 1;
-      if (fps < 38 && PR > floor) { PR = Math.max(floor, PR - .25); renderer.setPixelRatio(PR); pxU.value = PR; W = 0; }
-      else if (fps < 26 && quality < 2) { quality++; W = 0; if (quality === 2 && PR > .6) { PR = .6; renderer.setPixelRatio(PR); pxU.value = PR; } }
+      if (fps < 42 && PR > floor) { PR = Math.max(floor, PR - .25); renderer.setPixelRatio(PR); pxU.value = PR; W = 0; }
+      else if (fps < 22 && quality < 2) { quality++; W = 0; if (quality === 2 && PR > .7) { PR = .7; renderer.setPixelRatio(PR); pxU.value = PR; } }
     }
     resize();
     if (!RM) time.value += dt;
@@ -866,8 +904,13 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
     const riverK = sm(2.15, 2.45, tS) * (1 - sm(2.9, 3, tS));
     bloom.strength = .5 * (1 - riverK) * (1 - .55 * sm(4.1, 4.8, tS)); bloom.enabled = bloom.strength > .01 && quality < 1 && !window.__noBloom;
     renderPass.scene = isUnder ? under.scene : isFalls ? falls.scene : scene;
-    if (isFalls) falls.renderMirror(renderer, camera);
-    else if (!isUnder) renderMirror();
+    // the reflection costs as much as the scene itself: on lighter graphics it is redrawn every other frame
+    const kind = isUnder ? 0 : isFalls ? 2 : 1;
+    if (!(LITE || SMALL || quality) || kind !== mirrored || (odd = !odd)) {
+      if (isFalls) falls.renderMirror(renderer, camera);
+      else if (!isUnder) renderMirror();
+    }
+    mirrored = kind;
     composer.render(dt);
   }
   window.__garden = { scene, camera, renderer, st, STORY, under, falls, composer, bloom, get quality() { return quality; }, SMALL };
