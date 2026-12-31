@@ -364,8 +364,10 @@
 
 /* ---------- scrolling: every section lands on its first line, in one movement.
    The wheel and the touchpad drive one spring (glide), so nothing else moves the page at the same time.
-   Fingers, keys and the scrollbar scroll as usual; when they stop near a first line, the page finishes the move ---------- */
+   Keys and the scrollbar scroll as usual; when they stop near a first line, the page finishes the move.
+   Phones and tablets do not use this: there the browser's own snapping does it (scroll-snap in style.css) ---------- */
 (() => {
+  if (matchMedia('(pointer: coarse)').matches && window.CSS && CSS.supports('scroll-snap-stop', 'always')) return;
   const sections = [...document.querySelectorAll('#story > .page, #story > .finale')];
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const limit = () => document.documentElement.scrollHeight - innerHeight;

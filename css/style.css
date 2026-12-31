@@ -553,6 +553,16 @@ li.open .wd{grid-template-rows:1fr}
 .page .split-in .wd-s>span,.finale .split-in .wd-s>span{opacity:1}
 @media (prefers-reduced-motion:reduce){.page .wd-s>span,.finale .wd-s>span{opacity:1}}
 
+/* phones and tablets: the browser itself stops every swipe, however hard, at the next section's first line.
+   Sections and scenes taller than the screen scroll freely inside. (On a PC, js/main.js does this.) */
+@media (pointer:coarse){
+  html{scroll-snap-type:y mandatory}
+  #story>.hero,#story>.travel,#story>.page,#story>.finale{scroll-snap-align:start}
+  #story>.page,#story>.finale{scroll-snap-stop:always}
+  /* and at the end of its content, so one hard swipe cannot fly past what is left to read */
+  #story>.page::after{content:"";position:absolute;left:0;bottom:0;width:1px;height:1px;pointer-events:none;scroll-snap-align:end;scroll-snap-stop:always}
+}
+
 /* every section starts its first line at the same height */
 :root{--first:clamp(120px,15vh,150px)}
 @media (max-width:640px){:root{--first:96px}}
