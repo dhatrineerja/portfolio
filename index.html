@@ -4,247 +4,77 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dhatri Neerja · Data Science &amp; AI/ML</title>
-<meta name="description" content="Dhatri Neerja: B.Tech Computer Science (Data Science) at DJSCE, Mumbai. Research on small language models for agentic MCP tool use, LLM agents, NLP and ML projects.">
-<meta name="theme-color" content="#07081A">
-<meta property="og:type" content="website">
-<meta property="og:title" content="Dhatri Neerja · Data Science &amp; AI/ML">
-<meta property="og:description" content="A walk down a moonlit river: research on small language models for tool use, LLM agents, NLP and ML projects.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2307081A'/%3E%3Cpath d='M50 22c9 12 12 22 0 46-12-24-9-34 0-46Z' fill='%23F2CF8C'/%3E%3Cpath d='M50 68C40 52 30 46 18 46c4 14 16 22 32 22Zm0 0c10-16 20-22 32-22-4 14-16 22-32 22Z' fill='%23E9B8CF'/%3E%3C/svg%3E">
-<!-- the site is already dark: stop phone browsers from recolouring it in their night mode -->
+<meta name="robots" content="noindex">
 <meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#050914">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="app.css">
 </head>
 <body>
+<canvas id="view" aria-hidden="true"></canvas>
+<div class="shade" aria-hidden="true"></div>
 
-<!-- the world: a moonlit river garden (js/garden.js) and the 3D lotus floating on it (js/lotus.js) -->
-<canvas id="scene" aria-hidden="true"></canvas>
-<div class="lotus" id="lotus"><iframe title="3D lotus flower: drag to turn it, tap it to make it bloom" allow="autoplay; fullscreen; xr-spatial-tracking"></iframe></div>
-<div class="veil" aria-hidden="true"></div>
-
-<!-- loading -->
-<div class="loader" id="loader" aria-hidden="true">
-  <svg class="ld-ring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="54"/><circle class="ld-arc" cx="60" cy="60" r="54" pathLength="100"/></svg>
-  <svg class="ld-lotus" viewBox="0 0 100 100"><path d="M50 18c10 13 13 25 0 50-13-25-10-37 0-50Z"/><path d="M50 68C38 52 27 45 14 45c4 15 17 23 36 23Zm0 0c12-16 23-23 36-23-4 15-17 23-36 23Z"/></svg>
-  <p class="ld-name">Dhatri Neerja</p>
-  <p class="ld-pct"><span id="ldPct">0</span>%</p>
-</div>
-
-<div class="cursor" id="cursor" aria-hidden="true"><i></i></div>
-
-<!-- the bar: always there. name, sections, links, résumé, and how far along the story you are -->
-<header class="topbar" id="bar">
-  <div class="bar-in">
-    <a class="brand" href="#top" aria-label="Dhatri Neerja, back to the top"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 18c10 13 13 25 0 50-13-25-10-37 0-50Z"/><path d="M50 68C38 52 27 45 14 45c4 15 17 23 36 23Zm0 0c12-16 23-23 36-23-4 15-17 23-36 23Z"/></svg><span class="bn">Dhatri Neerja</span><span class="br">Data Science · AI/ML</span></a>
-    <nav class="menu" aria-label="Sections"><a href="#prologue">About</a><a href="#foundations">Education</a><a href="#research">Research</a><a href="#work">Projects</a><a href="#path">Experience</a><a href="#toolkit">Skills</a><a href="#recognition">Certifications</a><a href="#contact">Contact</a></nav>
-    <div class="bar-act">
-      <a class="ico" href="https://github.com/dhatrineerja" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg></a>
-      <a class="ico" href="https://www.linkedin.com/in/dhatri-neerja-51a652334" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/></svg></a>
-      <a class="ico" href="https://leetcode.com/u/dhatrineerja/" target="_blank" rel="noopener" aria-label="LeetCode" title="LeetCode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.483 0a1.374 1.374 0 0 0-.961.438L7.116 6.226l-3.854 4.126a5.266 5.266 0 0 0-1.209 2.104 5.35 5.35 0 0 0-.125.513 5.527 5.527 0 0 0 .062 2.362 5.83 5.83 0 0 0 .349 1.017 5.938 5.938 0 0 0 1.271 1.818l4.277 4.193.039.038c2.248 2.165 5.852 2.133 8.063-.074l2.396-2.392c.54-.54.54-1.414.003-1.955a1.378 1.378 0 0 0-1.951-.003l-2.396 2.392a3.021 3.021 0 0 1-4.205.038l-.02-.019-4.276-4.193c-.652-.64-.972-1.469-.948-2.263a2.68 2.68 0 0 1 .066-.523 2.545 2.545 0 0 1 .619-1.164L9.13 8.114c1.058-1.134 3.204-1.27 4.43-.278l3.501 2.831c.593.48 1.461.387 1.94-.207a1.384 1.384 0 0 0-.207-1.943l-3.5-2.831c-.8-.647-1.766-1.045-2.774-1.202l2.015-2.158A1.384 1.384 0 0 0 13.483 0zm-2.866 12.815a1.38 1.38 0 0 0-1.38 1.382 1.38 1.38 0 0 0 1.38 1.382H20.79a1.38 1.38 0 0 0 1.38-1.382 1.38 1.38 0 0 0-1.38-1.382z"/></svg></a>
-      <a class="cv" href="assets/Dhatri_Neerja_Resume.pdf" target="_blank" rel="noopener" data-cv><span>Résumé</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></a>
-      <button class="burger" id="burger" type="button" aria-label="Open the menu" aria-expanded="false" aria-controls="sheet"><i></i><i></i></button>
-    </div>
-  </div>
-  <nav class="life" id="life" aria-label="Stages of the lotus"></nav>
+<header>
+  <button id="name" type="button">Dhatri Neerja</button>
+  <div class="tools"><button type="button" data-facts>Details</button><a href="assets/Dhatri_Neerja_Resume.pdf" target="_blank" rel="noopener">Résumé</a></div>
 </header>
-<div class="sheet" id="sheet" aria-hidden="true">
-  <nav aria-label="Sections"><a href="#prologue"><b>01</b>About</a><a href="#foundations"><b>02</b>Education</a><a href="#research"><b>03</b>Research</a><a href="#work"><b>04</b>Projects</a><a href="#path"><b>05</b>Experience</a><a href="#toolkit"><b>06</b>Skills</a><a href="#recognition"><b>07</b>Certifications</a><a href="#contact"><b>08</b>Contact</a></nav>
-  <div class="sheet-foot">
-    <a href="https://github.com/dhatrineerja" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>GitHub</a>
-    <a href="https://www.linkedin.com/in/dhatri-neerja-51a652334" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/></svg>LinkedIn</a>
-    <a href="https://leetcode.com/u/dhatrineerja/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.483 0a1.374 1.374 0 0 0-.961.438L7.116 6.226l-3.854 4.126a5.266 5.266 0 0 0-1.209 2.104 5.35 5.35 0 0 0-.125.513 5.527 5.527 0 0 0 .062 2.362 5.83 5.83 0 0 0 .349 1.017 5.938 5.938 0 0 0 1.271 1.818l4.277 4.193.039.038c2.248 2.165 5.852 2.133 8.063-.074l2.396-2.392c.54-.54.54-1.414.003-1.955a1.378 1.378 0 0 0-1.951-.003l-2.396 2.392a3.021 3.021 0 0 1-4.205.038l-.02-.019-4.276-4.193c-.652-.64-.972-1.469-.948-2.263a2.68 2.68 0 0 1 .066-.523 2.545 2.545 0 0 1 .619-1.164L9.13 8.114c1.058-1.134 3.204-1.27 4.43-.278l3.501 2.831c.593.48 1.461.387 1.94-.207a1.384 1.384 0 0 0-.207-1.943l-3.5-2.831c-.8-.647-1.766-1.045-2.774-1.202l2.015-2.158A1.384 1.384 0 0 0 13.483 0zm-2.866 12.815a1.38 1.38 0 0 0-1.38 1.382 1.38 1.38 0 0 0 1.38 1.382H20.79a1.38 1.38 0 0 0 1.38-1.382 1.38 1.38 0 0 0-1.38-1.382z"/></svg>LeetCode</a>
-    <a href="mailto:dhatrineerja@gmail.com"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg>Email</a>
-    <a class="cv" href="assets/Dhatri_Neerja_Resume.pdf" target="_blank" rel="noopener" data-cv><span>Résumé</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></a>
-  </div>
-</div>
 
-<nav class="rail" id="rail" aria-label="Chapters"></nav>
-<div class="flash" id="flash" aria-hidden="true"></div>
-<div class="pagebg" id="pagebg" aria-hidden="true"></div>
+<!-- the way down: a drop slides along the edge of the screen -->
+<nav id="fall" aria-label="Story">
+  <i aria-hidden="true"></i>
+  <button type="button" data-go="0">Sky</button>
+  <button type="button" data-go="3.9" data-from="2.7">About</button>
+  <button type="button" data-go="6.2" data-from="5.2">Research</button>
+  <button type="button" data-go="11" data-from="9">Projects</button>
+  <button type="button" data-go="16" data-from="14.8">Experience</button>
+  <button type="button" data-go="20" data-from="17.4">Contact</button>
+</nav>
 
-<main id="story">
+<main>
+  <section class="line title" data-in="-1" data-out="1.05"><h1>Dhatri <em>Neerja</em></h1><p>A portfolio, told by one drop of rain. Scroll to let it fall.</p></section>
+  <section class="line" data-in="1.35" data-out="2.3"><h2>Everything big starts as a single drop.</h2></section>
+  <section class="line" data-in="3.35" data-out="4.75"><h2>I’m a data science student in Mumbai.</h2><p>Third year at Dwarkadas J. Sanghvi College of Engineering, with a 9.46 CGPA. I build LLM agents, NLP and machine learning apps.</p></section>
 
-  <!-- ===== Hero ===== -->
-  <section class="ch hero" id="top" data-side="center" data-name="Prelude" data-t="0">
-    <h1 class="hero-name" aria-label="Dhatri Neerja"><span class="w1" data-split>Dhatri</span><span class="w2" data-split>Neerja</span></h1>
-    <p class="hero-role" data-reveal><strong>Data Science &amp; AI/ML</strong><span>DJSCE, Mumbai</span></p>
-    <div class="hero-foot" data-reveal>
-      <p>I build LLM agents, NLP and ML apps, and I’m a contributing author on research that trains small language models to use tools.</p>
-      <a class="scroll-cue" href="#prologue"><span>Follow the seed</span><i aria-hidden="true"></i></a>
-    </div>
+  <section class="line" data-in="5.6" data-out="8.2">
+    <h2>My research helps small AI models choose the right path.</h2>
+    <p class="big"><b id="count">51</b> of 100 choices right</p>
+    <div class="swap"><p data-in="5.6" data-out="6.65">That was before training. Each drop on the glass is one choice, and the bright ones are correct.</p>
+    <p data-in="6.9" data-out="8.2">That is after training. I’m a contributing author on the paper, now under journal review.</p></div>
   </section>
 
-  <!-- ===== I. Prologue ===== -->
-  <div class="travel" data-t="0.08" style="--h:200vh" aria-hidden="true"><p class="tv-line" data-in="0.06" data-out="0.94">Everything that blooms starts in the dark.</p><p class="tv-cue"><span>Next</span><b>I</b>About<i></i></p></div>
-  <section class="ch page" id="prologue" data-side="left" data-name="Prologue" data-t="0.5">
-    <div class="panel">
-      <div class="pg-head">
-      <p class="num" data-reveal><b>I</b>Prologue</p>
-      <h2 class="big" data-split>Turning ML research into <em>apps people can use.</em></h2>
-      </div>
-      <div class="pg-body">
-      <p class="lede" data-reveal>B.Tech Computer Science (Data Science) student with hands-on experience building end-to-end machine learning and NLP applications, including LLM-based agents, recommendation systems and predictive models. Contributing author on a research paper (under journal review) on training small language models for agentic MCP tool use.</p>
-      <p class="body" data-reveal>Proficient in Python, Scikit-learn and LangChain/LangGraph, with a strong foundation in exploratory data analysis, model evaluation and deploying solutions with Streamlit. Looking for opportunities to apply analytical and ML engineering skills to real-world business problems.</p>
-      <div class="stats" data-reveal>
-        <div><b><span data-count="9.46" data-dec="2">9.46</span><small>/10</small></b><span>CGPA</span></div>
-        <div><b><small>51→</small><span data-count="88">88</span><small>%</small></b><span>Tool selection, after training</span></div>
-        <div><b><span data-count="5">5</span></b><span>Projects &amp; research</span></div>
-        <div><b><span data-count="13">13</span></b><span>Mentees led</span></div>
-      </div>
-      </div>
-    </div>
-  </section>
+  <section class="line" data-in="9.1" data-out="10"><h2>Then I dived in and started building.</h2></section>
+  <section class="line" data-in="10.35" data-out="11.3"><h2>An AI agent that reasons in steps</h2><p>It calls outside APIs and remembers the conversation. Built with LangChain and LangGraph.</p><a href="https://github.com/dhatrineerja/LLM_basic" target="_blank" rel="noopener">See it on GitHub</a></section>
+  <section class="line" data-in="11.45" data-out="12.3"><h2>A recommender for your next film</h2><p>It compares descriptions and genres, then suggests the closest matches in real time.</p><a href="https://github.com/dhatrineerja/netflix-nlp" target="_blank" rel="noopener">See it on GitHub</a></section>
+  <section class="line" data-in="12.45" data-out="13.3"><h2>A model that predicts asthma</h2><p>Several classifiers, compared on AUC, F1, precision and recall, inside a live app.</p><a href="https://github.com/dhatrineerja/asthma-prediction" target="_blank" rel="noopener">See it on GitHub</a></section>
+  <section class="line" data-in="13.45" data-out="14.35"><h2>A dashboard for UFC fights</h2><p>Fighters, matches and striking statistics, cleaned up and made visible.</p><a href="https://github.com/dhatrineerja/ufc" target="_blank" rel="noopener">See it on GitHub</a></section>
 
-  <!-- ===== II. Foundations ===== -->
-  <div class="travel" data-t="0.6" style="--h:200vh" aria-hidden="true"><p class="tv-line" data-in="0.06" data-out="0.94">“No mud, no lotus.”<cite>Thich Nhat Hanh</cite></p><p class="tv-cue"><span>Next</span><b>II</b>Education<i></i></p></div>
-  <section class="ch page" id="foundations" data-side="left" data-name="Foundations" data-t="1.0">
-    <div class="panel">
-      <div class="pg-head">
-      <p class="num" data-reveal><b>II</b>Education</p>
-      <h2 class="big" data-split>The <em>foundations.</em></h2>
-      </div>
-      <div class="pg-body">
-      <div class="degree" data-reveal>
-        <svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><circle class="arc" cx="60" cy="60" r="52" pathLength="100" style="--v:94.6"/></svg>
-        <div class="cg"><b><span data-count="9.46" data-dec="2">9.46</span></b><span>/10 CGPA</span></div>
-        <div class="dg"><b>B.Tech, Computer Science (Data Science)</b><span>Dwarkadas J. Sanghvi College of Engineering, Mumbai · third year · CGPA till 4th semester</span></div>
-      </div>
-      <div class="scores">
-        <div data-reveal><b><span data-count="95.8" data-dec="1">95.8</span>%</b><span>JEE Mains 2024</span><i style="--v:95.8"></i></div>
-        <div data-reveal><b><span data-count="97.98" data-dec="2">97.98</span>%</b><span>MHT-CET 2024</span><i style="--v:97.98"></i></div>
-        <div data-reveal><b><span data-count="87.67" data-dec="2">87.67</span>%</b><span>HSC · Thakur Vidya Mandir · Maharashtra State Board</span><i style="--v:87.67"></i></div>
-        <div data-reveal><b><span data-count="98.6" data-dec="1">98.6</span>%</b><span>SSC · Thakur Public School · ICSE</span><i style="--v:98.6"></i></div>
-      </div>
-      </div>
-    </div>
-  </section>
+  <section class="line" data-in="15.3" data-out="16.75"><h2>Now a team of 13 gathers around the work.</h2><p>I’m AI/ML Head at DJS Compute, where I started as a mentee in 2025. I run bootcamps, workshops and projects from idea to deployment.</p></section>
 
-  <!-- ===== III. Research (told in five beats while you scroll) ===== -->
-  <div class="travel" data-t="1.2" style="--h:310vh" aria-hidden="true"><p class="tv-line" data-in="0.03" data-out="0.36">Roots first. Then the reaching.</p><p class="tv-line" data-in="0.42" data-out="0.73">Almost at the surface. Keep going.</p><p class="tv-cue"><span>Next</span><b>III</b>Research<i></i></p></div>
-  <section class="ch page research" id="research" data-side="left" data-name="Research" data-t="2.3">
-    <div class="sticky">
-      <div class="panel wide">
-      <div class="pg-head">
-        <p class="num"><b>III</b>Research <span class="tag">Under review</span></p>
-      </div>
-      <div class="pg-body">
-        <div class="beats" id="beats"></div>
-        <div class="beat-nav"><div class="ticks" id="ticks"></div><span class="beat-k" id="beatK">01 / 05</span></div>
-        <p class="paper"><b>Small Language Models for Agentic MCP Tool Use: A REPL-Based Agent Harness</b> · contributing author · under review at Empirical Software Engineering (Springer) and Journal of Computer</p>
-      </div>
-      </div>
-    </div>
+  <section class="line last" data-in="18" data-out="99"><h2>Let’s grow something together.</h2><p>Open to internships in data science and ML engineering.</p>
+    <div class="links"><a href="https://www.linkedin.com/in/dhatri-neerja-51a652334" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/dhatrineerja" target="_blank" rel="noopener">GitHub</a><a href="https://leetcode.com/u/dhatrineerja/" target="_blank" rel="noopener">LeetCode</a><a href="assets/Dhatri_Neerja_Resume.pdf" target="_blank" rel="noopener">Résumé</a></div>
   </section>
-
-  <!-- ===== IV. Work ===== -->
-  <div class="travel" data-t="2.36" style="--h:220vh" aria-hidden="true"><p class="tv-line" data-in="0.06" data-out="0.94">“What I cannot create, I do not understand.”<cite>Richard Feynman</cite></p><p class="tv-cue"><span>Next</span><b>IV</b>Projects<i></i></p></div>
-  <section class="ch page" id="work" data-side="left" data-name="Work" data-t="2.72">
-    <div class="panel">
-      <div class="pg-head">
-      <p class="num" data-reveal><b>IV</b>Selected work</p>
-      <h2 class="big" data-split>Things I’ve <em>built.</em></h2>
-      </div>
-      <div class="pg-body">
-      <ol class="works" id="works"></ol>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== V. Path ===== -->
-  <div class="travel" data-t="2.78" style="--h:370vh" aria-hidden="true"><p class="tv-line" data-in="0.02" data-out="0.3">Rivers don’t wait until they feel ready.</p><p class="tv-line" data-in="0.48" data-out="0.95">Jump. The water will teach you.</p><p class="tv-cue"><span>Next</span><b>V</b>Experience<i></i></p></div>
-  <section class="ch page" id="path" data-side="left" data-name="Path" data-t="3.52">
-    <div class="panel">
-      <div class="pg-head">
-      <p class="num" data-reveal><b>V</b>Experience</p>
-      <h2 class="big" data-split>Leading, learning, <em>building.</em></h2>
-      </div>
-      <div class="pg-body">
-      <ol class="path" id="roles"></ol>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== VI. Toolkit ===== -->
-  <div class="travel" data-t="3.58" style="--h:230vh" aria-hidden="true"><p class="tv-line" data-in="0.06" data-out="0.94">Nobody learns to swim from the documentation.</p><p class="tv-cue"><span>Next</span><b>VI</b>Skills<i></i></p></div>
-  <section class="ch page" id="toolkit" data-side="left" data-name="Toolkit" data-t="3.97">
-    <div class="panel">
-      <div class="pg-head">
-      <p class="num" data-reveal><b>VI</b>Toolkit</p>
-      <h2 class="big" data-split>What I <em>work with.</em></h2>
-      <p class="hint" data-reveal>Hover or tap a skill to see where I used it.</p>
-      <p class="used" id="used" aria-live="polite"></p>
-      </div>
-      <div class="pg-body">
-      <div class="kit" id="kit"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== VII. Recognition ===== -->
-  <div class="travel" data-t="4.0" style="--h:240vh" aria-hidden="true"><p class="tv-line" data-in="0.06" data-out="0.94">“A journey of a thousand miles begins with a single step.”<cite>Lao Tzu</cite></p><p class="tv-cue"><span>Next</span><b>VII</b>Certifications<i></i></p></div>
-  <section class="ch page" id="recognition" data-side="left" data-name="Recognition" data-t="4.36">
-    <div class="panel">
-      <div class="pg-head">
-      <p class="num" data-reveal><b>VII</b>Certifications</p>
-      <h2 class="big" data-split>Always <em>learning.</em></h2>
-      </div>
-      <div class="pg-body">
-      <ul class="certs">
-        <li data-reveal><span class="when">Sep 2026</span><b>AWS Certified DevOps Engineer – Professional</b><span class="by">Packt, via Coursera</span><a href="https://coursera.org/verify/5R9XHRU9LAI8" target="_blank" rel="noopener">Verify ↗</a></li>
-        <li data-reveal><span class="when">Sep 2026</span><b>Machine Learning in Production</b><span class="by">DeepLearning.AI, via Coursera</span><a href="https://coursera.org/verify/2RQNWPNDTDEK" target="_blank" rel="noopener">Verify ↗</a></li>
-        <li data-reveal><span class="when">2026 · 20 hours</span><b>AWS Academy Graduate – Cloud Foundations</b><span class="by">AWS Academy training badge</span><a href="https://credly.com/go/gyvE4Ld0" target="_blank" rel="noopener">Badge ↗</a></li>
-      </ul>
-      <div class="part" data-reveal>
-        <p class="eyebrow">Participation</p>
-        <b>Kartavya’26 – National Level Sustainable Case Study Competition</b>
-        <p>Certificate of Participation, Round 2 (Case Synopsis), as Team FutureMinds, representing DJSCE, Mumbai. Organised by Birla Institute of Technology (BIT), Mesra, Ranchi; issued via Unstop.</p>
-      </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== Epilogue ===== -->
-  <div class="travel" data-t="4.42" style="--h:310vh" aria-hidden="true"><p class="tv-line" data-in="0.04" data-out="0.44">Still learning. Still growing.</p><p class="tv-line" data-in="0.54" data-out="0.97">This is me, just getting started.</p><p class="tv-cue"><span>Next</span><b>VIII</b>Contact<i></i></p></div>
-  <section class="ch finale" id="contact" data-side="left" data-name="Epilogue" data-t="5">
-    <p class="num" data-reveal><b>VIII</b>Epilogue</p>
-    <h2 class="huge" data-split>Let’s make something <em>bloom.</em></h2>
-    <p class="lede c" data-reveal>Open to internships and opportunities in data science and ML engineering.</p>
-    <a class="mail" href="mailto:dhatrineerja@gmail.com" data-reveal>dhatrineerja@gmail.com</a>
-    <div class="links" data-reveal>
-      <button type="button" class="pill" data-copy="dhatrineerja@gmail.com">Copy email</button>
-      <a class="pill" href="https://www.linkedin.com/in/dhatri-neerja-51a652334" target="_blank" rel="noopener">LinkedIn ↗</a>
-      <a class="pill" href="https://leetcode.com/u/dhatrineerja/" target="_blank" rel="noopener">LeetCode ↗</a>
-      <a class="pill" href="https://github.com/dhatrineerja" target="_blank" rel="noopener">GitHub ↗</a>
-      <a class="pill" href="assets/Dhatri_Neerja_Resume.pdf" target="_blank" rel="noopener" data-cv>View résumé</a>
-    </div>
-    <footer class="credits">
-      <p>Designed and built by Dhatri Neerja · 2026</p>
-      <p>3D lotus: <a href="https://sketchfab.com/3d-models/lotus-flower-blooming-animation-771bfb8b865d47ba96b1ebb333029cfd" target="_blank" rel="noopener">Alexander Ruletik</a>, after <a href="https://sketchfab.com/3d-models/lotus-flower-9e7321596cd74adba98e7f410fb65990" target="_blank" rel="noopener">Aamir Shah</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>) · Garden: <a href="https://poly.pizza/u/Quaternius" target="_blank" rel="noopener">Quaternius</a> (CC0), konta johanna, Hugo Gibson, Hattie Stroud, Matt Newell, Poly by Google (<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>) · <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a></p>
-    </footer>
-  </section>
-
 </main>
 
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-<!-- the résumé, to read on the page; downloading is a choice made in here -->
-<dialog class="cvview" id="cvview" aria-label="Résumé">
-  <div class="cv-head">
-    <p>Résumé</p>
-    <a class="cv-dl" href="assets/Dhatri_Neerja_Resume.pdf" download>Download</a>
-    <button class="cv-x" type="button" aria-label="Close the résumé">&times;</button>
-  </div>
-  <div class="cv-pages">
-    <img data-src="assets/resume-1.jpg" width="1400" height="1812" alt="Résumé, page 1 of 2">
-    <img data-src="assets/resume-2.jpg" width="1400" height="1812" alt="Résumé, page 2 of 2">
-  </div>
+<div id="bubbles" aria-label="Projects"><button type="button" data-go="10.85">LLM Agent</button><button type="button" data-go="11.9">Netflix Recommender</button><button type="button" data-go="12.9">Asthma Prediction</button><button type="button" data-go="13.9">UFC Analytics</button></div>
+<div class="length" aria-hidden="true"></div>
+<dialog id="facts" aria-labelledby="ft">
+  <button class="shut" type="button">Close</button>
+  <h2 id="ft">The details</h2>
+  <h3>Education</h3>
+  <dl><div><dt>B.Tech, Computer Science (Data Science)<small>Dwarkadas J. Sanghvi College of Engineering. CGPA till 4th semester</small></dt><dd>9.46</dd></div><div><dt>MHT-CET<small>2024</small></dt><dd>97.98%</dd></div><div><dt>JEE Mains<small>2024</small></dt><dd>95.8%</dd></div><div><dt>HSC<small>Thakur Vidya Mandir, Maharashtra State Board</small></dt><dd>87.67%</dd></div><div><dt>SSC<small>Thakur Public School, ICSE</small></dt><dd>98.6%</dd></div></dl>
+  <h3>Skills</h3>
+  <dl class="text"><div><dt>Languages</dt><dd>Python, Java</dd></div><div><dt>Tools and frameworks</dt><dd>Streamlit, LangChain, LangGraph, REST APIs, Git</dd></div><div><dt>ML and AI</dt><dd>Scikit-learn, TensorFlow, NLP, LLMs, RAG, Prompt Engineering, Model Context Protocol (MCP), SFT, DPO, Reinforcement Learning (PPO, GRPO, REINFORCE)</dd></div><div><dt>Data analysis</dt><dd>Pandas, NumPy, EDA, Seaborn, Matplotlib</dd></div><div><dt>Cloud and MLOps</dt><dd>AWS (Cloud Foundations), DevOps and CI/CD concepts, ML in Production</dd></div></dl>
+  <h3>Research</h3>
+  <p>Small Language Models for Agentic MCP Tool Use: A REPL-Based Agent Harness. Under review at Empirical Software Engineering (Springer) and Journal of Computer.</p>
+  <p>After supervised fine-tuning, the right tool was chosen 88% of the time, up from 51%. Whole tasks finished rose from 30% to 66%. On MCPToolBench++ (1,509 tasks), the 3B model reached 74.3% macro F1, ahead of MCP Bridge at 73%, which runs on a model 2.7 times larger.</p>
+  <h3>Experience</h3>
+  <dl class="text"><div><dt>AI/ML Head<small>DJS Compute, 2026</small></dt><dd>Lead the AI/ML vertical and mentor a team of 13 mentees. Plan bootcamps and workshops on core ML, NLP and LLM-based application development.</dd></div><div><dt>Data Analytics &amp; ML Mentee<small>DJS Compute, 2025</small></dt><dd>Contributed to model building and data analysis alongside senior mentors.</dd></div><div><dt>Marketing Associate<small>DJS S4DS, 2025</small></dt><dd>Supported outreach campaigns and event promotions.</dd></div></dl>
+  <h3>Certifications</h3>
+  <ul><li><a href="https://coursera.org/verify/5R9XHRU9LAI8" target="_blank" rel="noopener">AWS Certified DevOps Engineer – Professional</a><small>Packt, via Coursera. Sep 2026</small></li><li><a href="https://coursera.org/verify/2RQNWPNDTDEK" target="_blank" rel="noopener">Machine Learning in Production</a><small>DeepLearning.AI, via Coursera. Sep 2026</small></li><li><a href="https://credly.com/go/gyvE4Ld0" target="_blank" rel="noopener">AWS Academy Graduate – Cloud Foundations</a><small>AWS Academy training badge, 20 hours. 2026</small></li><li>Kartavya’26, National Level Sustainable Case Study Competition<small>Certificate of Participation, Round 2, with Team FutureMinds. BIT Mesra, Ranchi</small></li></ul>
+  <p class="fine">City and water footage: <a href="https://mixkit.co" target="_blank" rel="noopener">Mixkit</a>. Sky and lake light: <a href="https://polyhaven.com" target="_blank" rel="noopener">Poly Haven</a>.</p>
 </dialog>
-
-<script src="https://static.sketchfab.com/api/sketchfab-viewer-1.12.1.js"></script>
-<script src="js/lotus.js"></script>
-<script src="js/main.js"></script>
-<script src="js/garden.js"></script>
+<script src="drop.js"></script>
 </body>
 </html>
